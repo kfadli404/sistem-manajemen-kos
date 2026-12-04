@@ -1,0 +1,47 @@
+#ifndef KOS_H
+#define KOS_H
+
+#include <stdio.h>
+
+#define MAKS 100
+#define FILE_KAMAR      "kamar.dat"
+#define FILE_PENGHUNI   "penghuni.dat"
+#define FILE_PEMBAYARAN "pembayaran.dat"
+#define FILE_KELUHAN    "keluhan.dat"
+
+typedef struct {
+    int nomor, lantai, harga, terisi;
+} Kamar;
+
+typedef struct {
+    int id, nomorKamar, aktif;
+    char nama[50], noHp[20];
+} Penghuni;
+
+typedef struct {
+    int idPenghuni, bulan, tahun, total, denda;
+} Pembayaran;
+
+typedef enum { BARU, DIPROSES, SELESAI } Status;
+
+typedef struct {
+    int id, nomorKamar;
+    char isi[100];
+    Status status;
+} Keluhan;
+
+/* utils.c */
+int  muatData(const char *file, void *data, size_t ukuran, int maks);
+void simpanData(const char *file, const void *data, size_t ukuran, int jumlah);
+int  inputAngka(const char *pesan);
+void inputTeks(const char *pesan, char *hasil, int ukuran);
+
+/* satu menu untuk tiap orang */
+void menuKamar(void);
+void menuPenghuni(void);
+void menuPembayaran(void);
+void menuKeluhan(void);
+void menuPencarian(void);
+void menuLaporan(void);
+
+#endif
