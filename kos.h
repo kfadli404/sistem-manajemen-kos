@@ -13,10 +13,24 @@ typedef struct {
     int nomor, lantai, harga, terisi;
 } Kamar;
 
+
+//punya jendra
+
+typedef enum{ 
+    tidakAktif=0, 
+    aktif, 
+    nunggak, 
+    demo 
+} statusMemberSuki;
+
 typedef struct {
-    int id, nomorKamar, aktif;
-    char nama[50], noHp[20];
+    int id;
+    statusMemberSuki status;
+    char nomorKamar[3], nama[50], noHp[20];
 } Penghuni;
+
+
+//batas punya jendra
 
 typedef struct {
     int idPenghuni, bulan, tahun, total, denda;
