@@ -60,41 +60,23 @@ Penghuni kos1[]={
     }
 };
 
-void tampilkanTambah(){
 
-    //untuk mengecek kapasitas penghuni saat ini
+//kita mau tambah penghuni ini yang di isi pertama kali adalah no kamar yang mau di huni. kalau di nomor kamar itu ada penghuni nya berarti di tampilkan sudah di isi. kalau nomor kamarnya tidak sesuai di tampilkan tidak valid.
+void tampilkanTambahPenghuni(){
+
+    //untuk mengecek berapa penghuni saat ini
     int jumlahPenghuniSaatIni = ( sizeof(kos1) / sizeof(kos1[0]) );
 
-    //untuk mengetahui ingin menambahkan penghuni ke berapa (sementara aja nanti di ganti)
-    int penghuniKe;
-    printf("penghuni ke- (tidak boleh kurang dari %d):\t", jumlahPenghuniSaatIni);
-    scanf("%d",&penghuniKe);
+    //untuk mengetahui ingin menghuni kamar berapa
+    char kamar[4];
+    printf("silahkan ingin menghuni kamar no berapa (format kamar cth: 001, 009, 019): ");
+    scanf("%3s",kamar);
 
-    //nah gak tau menjelaskannya. intinya ini logika ngecek penghuni no berapa ada atau gak. kalau gak isi lah
-    if ( penghuniKe > jumlahPenghuniSaatIni && penghuniKe < MAKSIMAL_PENGHUNI ){
-        printf("no kamar:\t");
-        scanf("%3s", kos1[penghuniKe].nomorKamar);
-
-        printf("nama (format: jendra_winata):\t");
-        scanf("%49s", kos1[penghuniKe].nama);
-
-        printf("nomor hp:\t");
-        scanf("%19s", kos1[penghuniKe].noHp);
-
-        printf("status penghuni (keluar, aktfi, nunggak, atau demo):\t");
-        scanf("%d", &kos1[penghuniKe].status);
-
-        printf("tanggal masuk (format: tanggal bulan tahun):\t");
-        scanf("%d %d %d", &kos1[penghuniKe].Masuk.tanggal, &kos1[penghuniKe].Masuk.bulan, &kos1[penghuniKe].Masuk.tahun);
-        
-        printf("tanggal masuk (format: tanggal bulan tahun):\t");
-        scanf("%d %d %d", &kos1[penghuniKe].Berakhir.tanggal, &kos1[penghuniKe].Berakhir.bulan, &kos1[penghuniKe].Berakhir.tahun);
-
-    } 
-    //ini kalau penghuni nya kurang dari penghuni yang sudah ada maka ini jalan
-    else if ( penghuniKe < jumlahPenghuniSaatIni ) printf("sudah ada penghuni nya");
-    //ini kalau di ketik nya penghuni = -10 atau gak lebih dari kapasitas kos = 50
-    else printf("tidak boleh kurang dari 1 atau negatif! dan tidak melebihi %d", MAKSIMAL_PENGHUNI);
+    for ( int i = 0; i < jumlahPenghuniSaatIni; i++){
+        if ( kamar == kos1[i].nomorKamar ){
+            printf( "kamar sudah terisi!!" );
+        }
+    }    
 
 
 }
@@ -155,7 +137,7 @@ void menuPenghuni(void) {
         switch (pilihan)
         {
         case 1:
-            tampilkanTambah();
+            tampilkanTambahPenghuni();
             break;
         
         case 2:
