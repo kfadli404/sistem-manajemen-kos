@@ -4,6 +4,7 @@ Fitur: check-in, check-out, daftar penghuni
 Materi: input string, struct, pointer (ubah status kamar), file handling*/
 // #include "kos.h"
 #include <stdio.h>
+#include <string.h>
 #define MAKSIMAL_PENGHUNI 50
 
 typedef enum{ 
