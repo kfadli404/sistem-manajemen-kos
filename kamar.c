@@ -1,6 +1,6 @@
 #include "kos.h"
 
-#define NOMOR_MAKS  99
+#define NOMOR_MAKS  999
 #define LANTAI_MAKS 9
 
 static Kamar daftar[MAKS];
