@@ -2,216 +2,194 @@
 File: penghuni.c
 Fitur: check-in, check-out, daftar penghuni
 Materi: input string, struct, pointer (ubah status kamar), file handling*/
-// #include "kos.h"
-#include <stdio.h>
-#include <string.h>
-#define MAKSIMAL_PENGHUNI 50
-#define NO_KAMAR_PERTAMA 100
-#define NO_KAMAR_TERAKHIR (NO_KAMAR_PERTAMA + MAKSIMAL_PENGHUNI)
+#include "kos.h"       // Memakai struct, konstanta, dan fungsi bantuan yang didefinisikan proyek.
+#include <string.h>    // Menyediakan memset dan strncpy untuk mengolah data string/struct.
 
-typedef enum{ 
-    keluar=0, 
-    aktif, 
-    nunggak, 
-    dp,
-    ngutang 
-} statusMemberSuki;
+// Array global static ini hanya dapat diakses dari penghuni.c; kapasitasnya mengikuti MAKS di kos.h.
+static Kamar daftarKamar[MAKS];
+static Penghuni daftarPenghuni[MAKS];
+static int jumlahKamar = 0;      // Banyak data kamar yang berhasil dibaca dari file.
+static int jumlahPenghuni = 0;   // Banyak data penghuni yang berhasil dibaca dari file.
 
-
-//ini untuk status check in sama check out
-typedef struct
-{
-    //nanti ini di bikin seperti ini : 12/12/2026
-    unsigned short tanggal, bulan, tahun;
-} kapanNgekos;
-
-
-typedef struct {
-    unsigned short id, nomorKamar;
-    char nama[50], noHp[20];
-    statusMemberSuki status;
-    kapanNgekos Masuk ;
-    kapanNgekos Berakhir;
-} Penghuni;
-
-Penghuni kos1[]={
-    { 
-        1,
-        100,  
-        "jendra_winata", 
-        "081234567890",
-        aktif,
-        { 8, 12, 2026 },
-        { 30, 12, 2026}
-    },
-    {
-        2,
-        101,
-        "ucup_surucup",
-        "000000000000",
-        keluar,
-        { 9, 12, 2026 },
-        { 31, 12, 2026 }
-    },
-    {
-        3,
-        102,
-        "otong_surotong",
-        "000000000001",
-        nunggak,
-        { 1, 1, 2026 },
-        { 30, 1, 2026 }
-    }
-};
-
-
-//kita mau tambah penghuni ini yang di isi pertama kali adalah no kamar yang mau di huni. kalau di nomor kamar itu ada penghuni nya berarti di tampilkan sudah di isi. kalau nomor kamarnya tidak sesuai di tampilkan tidak valid.
-void tampilkanTambahPenghuni(){
-
-    //untuk mengecek berapa penghuni saat ini
-    int jumlahPenghuniSaatIni = ( sizeof(kos1) / sizeof(kos1[0]) );
-
-    //untuk mengetahui ingin menghuni kamar berapa
-    unsigned short kamar;
-    printf("silahkan ingin menghuni kamar no berapa (format kamar cth: 101, 109, 119): ");
-    scanf("%hu",&kamar);
-
-    //untuk ngecek apakah no kamar itu udah ada yang nempati atau gak
-    for ( int i = 0; i < jumlahPenghuniSaatIni; i++){
-        if ( kamar == kos1[i].nomorKamar && kos1[i].status == aktif ) {printf( "kamar sudah terisi!!" );break;}
-        else if ( kamar < NO_KAMAR_PERTAMA || kamar > NO_KAMAR_TERAKHIR) {printf( "nomor kamar tidak valid ( rentang no kamar %d - %d )", NO_KAMAR_PERTAMA, NO_KAMAR_TERAKHIR);break;}
-        else {printf( "====silahkan isi data====" );break;}
-    }    
-
-    //deklarasikan variabel agar nanti di masukkan ke array. ini untuk fungsi ini aja
-    char Nama[50], NoHp[20], statusSementara[10];
-    kapanNgekos masuk;
-    kapanNgekos berakhir;
-
-    //ini di ambil dari typedef enum di atas
-    statusMemberSuki status;
-
-
-    printf( "Nama Penghuni (format: Jendra_winata ): ");
-    scanf("%49s", Nama);
-
-    printf("Nomor HP aktif (cth: 081234567890): ");
-    scanf("%19s", NoHp);
-
-    printf("Status Penhuni (cth: aktif, dp atau ngutang) ");
-    scanf("%9s", status);
-    if (strcmp(status, "aktif" || "Aktif" || "AKTIF") == 0)
-    {
-        status = aktif;
-    }
-    else if (strcmp(status, "ngutang" || "Ngutang" || "NGUTANG") == 0){
-        status = ngutang;
-    }
-    else if (strcmp(status, "dp" || "Dp" || "DP") == 0){
-        status = dp;
-    }
-    else {
-        printf("status tidak di ketahui");
-    }
-
-    printf("tanggal,bulan,tahun masuk (format: 23 9 2026): ");
-    scanf("%2hu %2hu %4hu", &masuk.tanggal, &masuk.bulan, &masuk.tahun);
-    
-    printf("tanggal,bulan,tahun berakhir (format: 23 10 2026): ");
-    scanf("%2hu %2hu %4hu", &berakhir.tanggal, &berakhir.bulan, &berakhir.tahun);
-    
-
-    for ( int i = 0; i < jumlahPenghuniSaatIni; i++){
-        if ( kamar == kos1[i].nomorKamar && kos1[i].status != aktif ) {
-            kos1[jumlahPenghuniSaatIni + 1].id = (jumlahPenghuniSaatIni + 1);
-            kos1[jumlahPenghuniSaatIni + 1].nomorKamar = kamar;
-            strcpy(kos1[jumlahPenghuniSaatIni + 1].nama, Nama);
-            strcpy(kos1[jumlahPenghuniSaatIni + 1].noHp, NoHp);
-            
-            break;
-        }
-        else{
-            printf("gagal");
-        }
-    }   
-
+// Membaca data kamar dan penghuni dari file biner ke array di atas.
+static void muatPenghuni(void) {
+    // muatData mengembalikan jumlah elemen yang berhasil dibaca.
+    jumlahKamar = muatData(FILE_KAMAR, daftarKamar, sizeof(Kamar), MAKS);
+    jumlahPenghuni = muatData(FILE_PENGHUNI, daftarPenghuni, sizeof(Penghuni), MAKS);
 }
 
-void tampilkanDaftarPenghuni(){
+// Mencari kamar berdasarkan nomor dan mengembalikan alamat datanya.
+static Kamar *cariKamar(int nomor) {
+    // Periksa setiap kamar yang benar-benar sudah dimuat.
+    for (int i = 0; i < jumlahKamar; i++) {
+        // Gunakan . karena daftarKamar[i] adalah struct, bukan pointer.
+        if (daftarKamar[i].nomor == nomor) return &daftarKamar[i];
+    }
+    return NULL; // NULL menandakan kamar dengan nomor tersebut tidak ada.
+}
 
-    printf("|no kamar - nama - nomor hp - status penghuni - tanggal masuk - tanggal berakhir |\n");
+// Mencari penghuni berdasarkan ID dan mengembalikan alamat datanya.
+static Penghuni *cariPenghuni(int id) {
+    for (int i = 0; i < jumlahPenghuni; i++) {
+        if (daftarPenghuni[i].id == id) return &daftarPenghuni[i];
+    }
+    return NULL; // Tidak ada penghuni yang memiliki ID tersebut.
+}
 
-    for (int i = 0; i < 3; i++)
-    {
-        
-        //BUAT PRINT NOMOR KAMAR, NAMA, SAMA NO HP
-        printf("|%s - %s - %s - ", kos1[i].nomorKamar, kos1[i].nama, kos1[i].noHp);
+// Menentukan ID terbesar agar ID penghuni baru tidak memakai ID yang sudah ada.
+static int idTerbesar(void) {
+    int id = 0; // ID dimulai dari 1 bila data penghuni masih kosong.
+    for (int i = 0; i < jumlahPenghuni; i++) {
+        // Simpan nilai terbesar sejauh ini.
+        if (daftarPenghuni[i].id > id) id = daftarPenghuni[i].id;
+    }
+    return id; // Check-in akan menambahkan 1 ke nilai ini.
+}
 
-        //BUAT PRINT STATUS KEAKTIFANNYA APAKAH KELUAR, AKTIF, DLL
-        if ( kos1[i].status == 0 ) printf("keluar - ");
-        else if ( kos1[i].status == 1 ) printf("aktif - ");
-        else if ( kos1[i].status == 2 ) printf("nunggak - ");
-        else if ( kos1[i].status == 3 ) printf("demo - ");
-        else printf("belum pernah ngekos - ");
-
-        //BUAT PRINT KAPAN MASUK DAN KAPAN BERAKHIR MASA NGEKOS NYA
-        printf("%d/", kos1[i].Masuk.tanggal ); 
-        printf("%d/", kos1[i].Masuk.bulan ); 
-        printf("%d - ", kos1[i].Masuk.tahun ); 
-        printf("%d/", kos1[i].Berakhir.tanggal );
-        printf("%d/", kos1[i].Berakhir.bulan );
-        printf("%d | ", kos1[i].Berakhir.tahun );
-        printf("\n");
-        
+// Mengubah enum status menjadi teks yang dapat ditampilkan kepada pengguna.
+static const char *namaStatus(statusMemberSuki status) {
+    switch (status) {
+        case aktif: return "Aktif";             // Status penghuni masih tinggal.
+        case nunggak: return "Nunggak";         // Status pembayaran penghuni menunggak.
+        case demo: return "Demo";               // Status sesuai nilai enum demo di kos.h.
+        default: return "Tidak aktif";          // Termasuk status tidakAktif atau nilai tak dikenal.
     }
 }
 
+// Mencatat penghuni baru dan menandai kamarnya sebagai terisi.
+static void checkIn(void) {
+    // Jangan menulis melewati kapasitas array.
+    if (jumlahPenghuni >= MAKS) {
+        printf("Data penghuni sudah penuh!\n");
+        return;
+    }
 
+    // Nomor kamar harus cocok dengan kamar yang telah ditambahkan melalui menu Kamar.
+    int nomor = inputAngka("Nomor kamar (1-99, harus sudah ditambahkan dan kosong): ");
+    // Pointer kamar menunjuk langsung ke data kamar yang ditemukan di daftarKamar.
+    Kamar *kamar = cariKamar(nomor);
+    if (kamar == NULL) {
+        printf("Kamar %d tidak ditemukan. Tambahkan kamar terlebih dahulu!\n", nomor);
+        return;
+    }
+    // Kamar terisi tidak boleh dipakai untuk check-in penghuni lain.
+    if (kamar->terisi) {
+        printf("Kamar %d sudah terisi!\n", nomor);
+        return;
+    }
 
+    // Siapkan buffer string; ukuran menyisakan 1 karakter untuk penutup '\0'.
+    char nama[50];
+    char noHp[20];
+    inputTeks("Nama penghuni (maks. 49 karakter): ", nama, sizeof(nama));
+    inputTeks("Nomor HP (maks. 19 karakter): ", noHp, sizeof(noHp));
+    // Nama wajib diisi; indeks 0 adalah karakter pertama string.
+    if (nama[0] == '\0') {
+        printf("Nama tidak boleh kosong!\n");
+        return;
+    }
 
+    // Ambil slot kosong setelah data penghuni terakhir.
+    Penghuni *baru = &daftarPenghuni[jumlahPenghuni];
+    // Kosongkan seluruh field untuk menghindari nilai sisa pada struct.
+    memset(baru, 0, sizeof(*baru));
+    // Operator -> mengakses field struct melalui pointer.
+    baru->id = idTerbesar() + 1;
+    baru->nomorKamar = nomor;
+    baru->status = aktif;
+    baru->aktif = 1; // Field ini juga dipakai modul lain untuk mengecek status aktif.
+    // Salin teks dengan batas ukuran agar tidak melewati kapasitas field struct.
+    strncpy(baru->nama, nama, sizeof(baru->nama) - 1);
+    // Pastikan string selalu diakhiri karakter null.
+    baru->nama[sizeof(baru->nama) - 1] = '\0';
+    strncpy(baru->noHp, noHp, sizeof(baru->noHp) - 1);
+    baru->noHp[sizeof(baru->noHp) - 1] = '\0';
+    jumlahPenghuni++; // Slot ini sekarang termasuk data penghuni yang valid.
 
+    kamar->terisi = 1; // Ubah status kamar melalui pointer ke data kamar yang ditemukan.
+    // Simpan kedua array agar penghuni baru dan status kamar tersimpan permanen.
+    simpanData(FILE_PENGHUNI, daftarPenghuni, sizeof(Penghuni), jumlahPenghuni);
+    simpanData(FILE_KAMAR, daftarKamar, sizeof(Kamar), jumlahKamar);
+    // Tampilkan ID yang dibuat dan nomor kamar yang dipakai.
+    printf("Check-in berhasil. ID penghuni: %d, kamar: %d\n", baru->id, nomor);
+}
 
+// Menonaktifkan penghuni dan menandai kamarnya sebagai kosong.
+static void checkOut(void) {
+    // ID bisa dilihat lebih dulu melalui pilihan Daftar penghuni.
+    int id = inputAngka("ID penghuni aktif (lihat menu Daftar penghuni): ");
+    Penghuni *penghuni = cariPenghuni(id);
+    if (penghuni == NULL) {
+        printf("Penghuni tidak ditemukan!\n");
+        return;
+    }
+    // Mencegah check-out berulang untuk data penghuni yang sudah tidak aktif.
+    if (penghuni->aktif == 0 || penghuni->status == tidakAktif) {
+        printf("Penghuni sudah tidak aktif!\n");
+        return;
+    }
+
+    // Temukan kamar yang sebelumnya ditempati penghuni tersebut.
+    Kamar *kamar = cariKamar(penghuni->nomorKamar);
+    // Perbarui dua penanda status agar modul lain mengenali penghuni sudah keluar.
+    penghuni->status = tidakAktif;
+    penghuni->aktif = 0;
+
+    // Jika kamar masih tercatat, tandai kosong agar bisa digunakan kembali.
+    if (kamar != NULL) kamar->terisi = 0;
+    // Simpan perubahan status penghuni dan kamar ke file masing-masing.
+    simpanData(FILE_PENGHUNI, daftarPenghuni, sizeof(Penghuni), jumlahPenghuni);
+    simpanData(FILE_KAMAR, daftarKamar, sizeof(Kamar), jumlahKamar);
+    printf("Check-out berhasil untuk %s.\n", penghuni->nama);
+}
+
+// Menampilkan semua penghuni yang tersimpan, termasuk yang sudah check-out.
+static void tampilkanDaftarPenghuni(void) {
+    // Berhenti lebih awal jika belum ada data untuk ditampilkan.
+    if (jumlahPenghuni == 0) {
+        printf("Belum ada data penghuni.\n");
+        return;
+    }
+
+    // Header kolom; format %-Ns meratakan teks ke kiri dengan lebar N.
+    printf("\n%-5s %-20s %-12s %-12s %s\n",
+           "ID", "Nama", "Kamar", "Status", "No HP");
+    // Tampilkan satu baris untuk setiap penghuni.
+    for (int i = 0; i < jumlahPenghuni; i++) {
+        printf("%-5d %-20s %-12d %-12s %s\n",
+               daftarPenghuni[i].id,
+               daftarPenghuni[i].nama,
+               daftarPenghuni[i].nomorKamar,
+               // Terjemahkan enum status ke teks sebelum dicetak.
+               namaStatus(daftarPenghuni[i].status),
+               daftarPenghuni[i].noHp);
+    }
+}
+
+// Fungsi publik yang dipanggil dari menu utama di main.c.
 void menuPenghuni(void) {
-    printf("Fitur Penghuni belum dibuat\n");
-    int jumlahPenghuniSaatIni = sizeof(kos1) / sizeof(kos1[4]);
-    printf("%d\n",jumlahPenghuniSaatIni);
+    int pilih; // Menyimpan pilihan menu yang dimasukkan pengguna.
+    // Muat ulang data setiap kali submenu Penghuni dibuka.
+    muatPenghuni();
 
+    // do-while memastikan menu ditampilkan setidaknya satu kali.
+    do {
+        printf("\n=== MENU PENGHUNI ===\n");
+        printf("1. Check-in penghuni\n");
+        printf("2. Check-out penghuni\n");
+        printf("3. Daftar penghuni\n");
+        printf("0. Kembali\n");
+        // inputAngka membaca pilihan angka dari pengguna.
+        pilih = inputAngka("Pilih: ");
 
-    //UNTUK MILIH MAU CEK APA. TAMBAHKAN PENGHUNI ATAU CEK PENGHUNI
-    printf("====================================\n");
-    printf("            MAU APA?\n");
-    printf("====================================\n");
-
-    // while (1)
-    // {
-        printf("\n1. Tambah Penghuni\n2. Daftar Penghuni\n");
-        printf("\nMau Akses yang mana: ");
-        int pilihan;
-        scanf("%d",&pilihan);
-        printf("\n");
-        
-        switch (pilihan)
-        {
-        case 1:
-            tampilkanTambahPenghuni();
-            break;
-        
-        case 2:
-            tampilkanDaftarPenghuni();
-            break;
-
-        default:
-            printf("jan lasak kali. ntah apa apa aja di tekan");
-            break;
+        // Jalankan fungsi yang sesuai dengan pilihan menu.
+        switch (pilih) {
+            case 1: checkIn(); break;
+            case 2: checkOut(); break;
+            case 3: tampilkanDaftarPenghuni(); break;
+            case 0: break; // Keluar dari submenu; main.c akan menampilkan menu utama lagi.
+            default: printf("Pilihan tidak valid!\n");
         }
-    // }
-    
-}
-
-int main(){
-
-    menuPenghuni();
-
-
-    return 0;
+    // Ulangi menu sampai pengguna memilih 0.
+    } while (pilih != 0);
 }
