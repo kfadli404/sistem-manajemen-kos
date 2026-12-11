@@ -36,8 +36,8 @@ static int cariBinaryId(const Penghuni daftar[], int kiri, int kanan, int target
 }
 
 static void cetakPenghuni(const Penghuni *p) {
-    printf("ID: %d | Nama: %s | Kamar: %d | HP: %s | Status: %s\n",
-           p->id, p->nama, p->nomorKamar, p->noHp, p->aktif ? "Aktif" : "Nonaktif");
+    printf("ID: %d | Nama: %s | Kamar: %.3s | HP: %s | Status: %s\n",
+           p->id, p->nama, p->nomorKamar, p->noHp, p->status != tidakAktif ? "Aktif" : "Nonaktif");
 }
 
 void menuPencarian(void) {
@@ -64,9 +64,10 @@ void menuPencarian(void) {
         if (pilih == 1) {
             int id = inputAngka("Masukkan ID: ");
             urutkanPenghuni(daftar, jumlah, 1); /* Wajib urut sebelum binary search */
-            int idx = cariBinaryId(daftar, 0, jumlah - 1, id);
+            int idx = cariBinaryId(daftar, 0, jumlah - 1, id); 
             if (idx != -1) cetakPenghuni(&daftar[idx]);
             else printf("ID %d tidak ditemukan!\n", id);
+
         } else if (pilih == 2) {
             char cari[50];
             int ketemu = 0;
