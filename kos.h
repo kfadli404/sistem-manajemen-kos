@@ -26,9 +26,7 @@ typedef enum{
 typedef struct {
     int id;
     statusMemberSuki status;
-    int aktif;
-    int nomorKamar;
-    char nama[50], noHp[20];
+    char nomorKamar[10], nama[50], noHp[20];
 } Penghuni;
 
 
