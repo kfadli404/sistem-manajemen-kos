@@ -4,6 +4,7 @@ Fitur: check-in, check-out, daftar penghuni
 Materi: input string, struct, pointer (ubah status kamar), file handling*/
 #include "kos.h"       // Memakai struct, konstanta, dan fungsi bantuan yang didefinisikan proyek.
 #include <string.h>    // Menyediakan memset dan strncpy untuk mengolah data string/struct.
+#include <stdlib.h>    // Menyediakan atoi untuk mengubah nomorKamar (teks) menjadi angka.
 
 // Array global static ini hanya dapat diakses dari penghuni.c; kapasitasnya mengikuti MAKS di kos.h.
 static Kamar daftarKamar[MAKS];
@@ -65,7 +66,7 @@ static void checkIn(void) {
     }
 
     // Nomor kamar harus cocok dengan kamar yang telah ditambahkan melalui menu Kamar.
-    int nomor = inputAngka("Nomor kamar (1-99, harus sudah ditambahkan dan kosong): ");
+    int nomor = inputAngka("Nomor kamar (harus sudah ditambahkan dan kosong): ");
     // Pointer kamar menunjuk langsung ke data kamar yang ditemukan di daftarKamar.
     Kamar *kamar = cariKamar(nomor);
     if (kamar == NULL) {
@@ -95,9 +96,9 @@ static void checkIn(void) {
     memset(baru, 0, sizeof(*baru));
     // Operator -> mengakses field struct melalui pointer.
     baru->id = idTerbesar() + 1;
-    baru->nomorKamar = nomor;
+    // nomorKamar bertipe char[10], jadi diisi dengan snprintf (array tidak bisa di-assign dengan =).
+    snprintf(baru->nomorKamar, sizeof(baru->nomorKamar), "%d", nomor);
     baru->status = aktif;
-    baru->aktif = 1; // Field ini juga dipakai modul lain untuk mengecek status aktif.
     // Salin teks dengan batas ukuran agar tidak melewati kapasitas field struct.
     strncpy(baru->nama, nama, sizeof(baru->nama) - 1);
     // Pastikan string selalu diakhiri karakter null.
@@ -124,16 +125,15 @@ static void checkOut(void) {
         return;
     }
     // Mencegah check-out berulang untuk data penghuni yang sudah tidak aktif.
-    if (penghuni->aktif == 0 || penghuni->status == tidakAktif) {
+    if (penghuni->status == tidakAktif) {
         printf("Penghuni sudah tidak aktif!\n");
         return;
     }
 
     // Temukan kamar yang sebelumnya ditempati penghuni tersebut.
-    Kamar *kamar = cariKamar(penghuni->nomorKamar);
-    // Perbarui dua penanda status agar modul lain mengenali penghuni sudah keluar.
+    Kamar *kamar = cariKamar(atoi(penghuni->nomorKamar)); // ubah teks nomor kamar menjadi int
+    // Tandai penghuni sudah keluar agar modul lain mengenalinya.
     penghuni->status = tidakAktif;
-    penghuni->aktif = 0;
 
     // Jika kamar masih tercatat, tandai kosong agar bisa digunakan kembali.
     if (kamar != NULL) kamar->terisi = 0;
@@ -156,7 +156,7 @@ static void tampilkanDaftarPenghuni(void) {
            "ID", "Nama", "Kamar", "Status", "No HP");
     // Tampilkan satu baris untuk setiap penghuni.
     for (int i = 0; i < jumlahPenghuni; i++) {
-        printf("%-5d %-20s %-12d %-12s %s\n",
+        printf("%-5d %-20s %-12s %-12s %s\n",
                daftarPenghuni[i].id,
                daftarPenghuni[i].nama,
                daftarPenghuni[i].nomorKamar,
