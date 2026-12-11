@@ -6,12 +6,15 @@ Materi: input string, struct, pointer (ubah status kamar), file handling*/
 #include <stdio.h>
 #include <string.h>
 #define MAKSIMAL_PENGHUNI 50
+#define NO_KAMAR_PERTAMA 100
+#define NO_KAMAR_TERAKHIR (NO_KAMAR_PERTAMA + MAKSIMAL_PENGHUNI)
 
 typedef enum{ 
     keluar=0, 
     aktif, 
     nunggak, 
-    demo 
+    dp,
+    ngutang 
 } statusMemberSuki;
 
 
@@ -19,13 +22,13 @@ typedef enum{
 typedef struct
 {
     //nanti ini di bikin seperti ini : 12/12/2026
-    int tanggal, bulan, tahun;
+    unsigned short tanggal, bulan, tahun;
 } kapanNgekos;
 
 
 typedef struct {
-    int id;
-    char nomorKamar[4], nama[50], noHp[20];
+    unsigned short id, nomorKamar;
+    char nama[50], noHp[20];
     statusMemberSuki status;
     kapanNgekos Masuk ;
     kapanNgekos Berakhir;
@@ -33,8 +36,8 @@ typedef struct {
 
 Penghuni kos1[]={
     { 
-        1, 
-        "001", 
+        1,
+        100,  
         "jendra_winata", 
         "081234567890",
         aktif,
@@ -43,8 +46,8 @@ Penghuni kos1[]={
     },
     {
         2,
-        "002",
-        "hantu_bagas",
+        101,
+        "ucup_surucup",
         "000000000000",
         keluar,
         { 9, 12, 2026 },
@@ -52,8 +55,8 @@ Penghuni kos1[]={
     },
     {
         3,
-        "003",
-        "bagas_bagas",
+        102,
+        "otong_surotong",
         "000000000001",
         nunggak,
         { 1, 1, 2026 },
@@ -69,16 +72,68 @@ void tampilkanTambahPenghuni(){
     int jumlahPenghuniSaatIni = ( sizeof(kos1) / sizeof(kos1[0]) );
 
     //untuk mengetahui ingin menghuni kamar berapa
-    char kamar[4];
-    printf("silahkan ingin menghuni kamar no berapa (format kamar cth: 001, 009, 019): ");
-    scanf("%3s",kamar);
+    unsigned short kamar;
+    printf("silahkan ingin menghuni kamar no berapa (format kamar cth: 101, 109, 119): ");
+    scanf("%hu",&kamar);
 
+    //untuk ngecek apakah no kamar itu udah ada yang nempati atau gak
     for ( int i = 0; i < jumlahPenghuniSaatIni; i++){
-        if ( kamar == kos1[i].nomorKamar ){
-            printf( "kamar sudah terisi!!" );
-        }
+        if ( kamar == kos1[i].nomorKamar && kos1[i].status == aktif ) {printf( "kamar sudah terisi!!" );break;}
+        else if ( kamar < NO_KAMAR_PERTAMA || kamar > NO_KAMAR_TERAKHIR) {printf( "nomor kamar tidak valid ( rentang no kamar %d - %d )", NO_KAMAR_PERTAMA, NO_KAMAR_TERAKHIR);break;}
+        else {printf( "====silahkan isi data====" );break;}
     }    
 
+    //deklarasikan variabel agar nanti di masukkan ke array. ini untuk fungsi ini aja
+    char Nama[50], NoHp[20], statusSementara[10];
+    kapanNgekos masuk;
+    kapanNgekos berakhir;
+
+    //ini di ambil dari typedef enum di atas
+    statusMemberSuki status;
+
+
+    printf( "Nama Penghuni (format: Jendra_winata ): ");
+    scanf("%49s", Nama);
+
+    printf("Nomor HP aktif (cth: 081234567890): ");
+    scanf("%19s", NoHp);
+
+    printf("Status Penhuni (cth: aktif, dp atau ngutang) ");
+    scanf("%9s", status);
+    if (strcmp(status, "aktif" || "Aktif" || "AKTIF") == 0)
+    {
+        status = aktif;
+    }
+    else if (strcmp(status, "ngutang" || "Ngutang" || "NGUTANG") == 0){
+        status = ngutang;
+    }
+    else if (strcmp(status, "dp" || "Dp" || "DP") == 0){
+        status = dp;
+    }
+    else {
+        printf("status tidak di ketahui");
+    }
+
+    printf("tanggal,bulan,tahun masuk (format: 23 9 2026): ");
+    scanf("%2hu %2hu %4hu", &masuk.tanggal, &masuk.bulan, &masuk.tahun);
+    
+    printf("tanggal,bulan,tahun berakhir (format: 23 10 2026): ");
+    scanf("%2hu %2hu %4hu", &berakhir.tanggal, &berakhir.bulan, &berakhir.tahun);
+    
+
+    for ( int i = 0; i < jumlahPenghuniSaatIni; i++){
+        if ( kamar == kos1[i].nomorKamar && kos1[i].status != aktif ) {
+            kos1[jumlahPenghuniSaatIni + 1].id = (jumlahPenghuniSaatIni + 1);
+            kos1[jumlahPenghuniSaatIni + 1].nomorKamar = kamar;
+            strcpy(kos1[jumlahPenghuniSaatIni + 1].nama, Nama);
+            strcpy(kos1[jumlahPenghuniSaatIni + 1].noHp, NoHp);
+            
+            break;
+        }
+        else{
+            printf("gagal");
+        }
+    }   
 
 }
 
