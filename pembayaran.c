@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "kos.h"
 
 #define DENDA_PER_HARI 20000
@@ -67,7 +68,7 @@ static void bayarKos(void) {
     int idxP = -1;
 
     for (int i = 0; i < jmlP; i++) {
-        if (p[i].id == idCari && p[i].aktif == 1) {
+        if (p[i].id == idCari && p[i].status != tidakAktif) {
             idxP = i;
             break;
         }
@@ -78,7 +79,7 @@ static void bayarKos(void) {
         return;
     }
 
-    int nomorKamar = p[idxP].nomorKamar;
+    int nomorKamar = atoi(p[idxP].nomorKamar);
     int hargaKamar = -1;
 
     for (int i = 0; i < jmlK; i++) {
@@ -166,4 +167,3 @@ void menuPembayaran(void) {
         }
     } while (pilih != 0);
 }
-
