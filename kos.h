@@ -19,12 +19,10 @@ typedef struct {
 //ini untuk status di struct penghuni
 typedef enum{ 
     keluar=0,
-    aktif, 
-    nunggak, 
+    lunas,
+    belumBayar, 
     dp
-} statusMemberSuki;
-
-#define tidakAktif keluar
+} status;
 
 //ini untuk status check in sama check out
 typedef struct
@@ -37,7 +35,7 @@ typedef struct {
     int id;
     int nomorKamar;
     char nama[50], noHp[20];
-    statusMemberSuki status;
+    status status;
     kapanNgekos Masuk, Berakhir;
 } Penghuni;
 

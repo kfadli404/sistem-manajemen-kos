@@ -1,42 +1,14 @@
 /*2. Nama: Jendra
 File: penghuni.c
 Fitur: check-in, check-out, daftar penghuni
-Materi: input string, struct, pointer (ubah status kamar), file handling*/
+Materi: input string, struct, file handling*/
 #include "kos.h"
 #include <string.h>
 #define MAKSIMAL_PENGHUNI MAKS
 #define TAHUN_SEKARANG 2026 
 
 //daftar penghuni saat ini
-static Penghuni kos1[MAKSIMAL_PENGHUNI]={
-    { 
-        1,
-        1,  
-        "jendra_winata", 
-        "081234567890",
-        aktif,
-        { 8, 12, 2026 },
-        { 30, 12, 2026}
-    },
-    {
-        2,
-        2,
-        "ucup_surucup",
-        "000000000000",
-        keluar,
-        { 9, 12, 2026 },
-        { 31, 12, 2026 }
-    },
-    {
-        3,
-        3,
-        "otong_surotong",
-        "000000000001",
-        nunggak,
-        { 1, 1, 2026 },
-        { 30, 1, 2026 }
-    }
-};
+static Penghuni kos1[MAKSIMAL_PENGHUNI]={0};
 
 static int jumlahPenghuniSaatIni;
 
@@ -155,7 +127,7 @@ void tampilkanTambahPenghuni()
             scanf("%9s", statusPenghuni);
             if (strcmp(statusPenghuni, "aktif") == 0 || strcmp(statusPenghuni, "Aktif") == 0 || strcmp(statusPenghuni, "AKTIF") == 0)
             {
-                kos1[penghuniSelanjutnya].status = aktif;
+                kos1[penghuniSelanjutnya].status = lunas;
                 break;
             }
             else if (strcmp(statusPenghuni, "dp") == 0 || strcmp(statusPenghuni, "Dp") == 0 || strcmp(statusPenghuni, "DP") == 0){
@@ -348,8 +320,8 @@ void tampilkanDaftarRiwayatPenghuni(){
 
         //BUAT PRINT STATUS KEAKTIFANNYA APAKAH KELUAR, AKTIF, DLL
         if ( kos1[i].status == keluar ) printf("keluar - ");
-        else if ( kos1[i].status == aktif ) printf("aktif - ");
-        else if ( kos1[i].status == nunggak ) printf("nunggak - ");
+        else if ( kos1[i].status == lunas ) printf("aktif - ");
+        else if ( kos1[i].status == belumBayar ) printf("nunggak - ");
         else if ( kos1[i].status == dp ) printf("dp - ");
         else printf("belum pernah ngekos - ");
 
@@ -365,64 +337,6 @@ void tampilkanDaftarRiwayatPenghuni(){
     }
 }
 
-static void ubahStatusPenghuni(void)
-{
-    int id = inputAngka("Masukkan ID penghuni: ");
-    int indeksPenghuni = -1;
-
-    for (int i = 0; i < jumlahPenghuniSaatIni; i++) {
-        if (kos1[i].id == id) {
-            indeksPenghuni = i;
-            break;
-        }
-    }
-
-    if (indeksPenghuni == -1) {
-        printf("Penghuni dengan ID %d tidak ditemukan.\n", id);
-        return;
-    }
-
-    printf("\n1. Keluar\n2. Aktif\n3. Nunggak\n4. DP\n0. Batal\n");
-    int pilihan = inputAngka("Pilih status baru: ");
-
-    switch (pilihan) {
-        case 1: kos1[indeksPenghuni].status = keluar;  break;
-        case 2: kos1[indeksPenghuni].status = aktif;   break;
-        case 3: kos1[indeksPenghuni].status = nunggak; break;
-        case 4: kos1[indeksPenghuni].status = dp;      break;
-        case 0: return;
-        default:
-            printf("Pilihan status tidak valid.\n");
-            return;
-    }
-
-    simpanData(FILE_PENGHUNI, kos1, sizeof(Penghuni), jumlahPenghuniSaatIni);
-
-    Kamar daftarKamar[MAKS];
-    int jumlahKamar = muatData(FILE_KAMAR, daftarKamar, sizeof(Kamar), MAKS);
-    for (int i = 0; i < jumlahKamar; i++) {
-        if (daftarKamar[i].nomor != kos1[indeksPenghuni].nomorKamar) continue;
-
-        daftarKamar[i].terisi = 0;
-        for (int j = 0; j < jumlahPenghuniSaatIni; j++) {
-            if (kos1[j].nomorKamar == daftarKamar[i].nomor &&
-                kos1[j].status != keluar) {
-                daftarKamar[i].terisi = 1;
-                break;
-            }
-        }
-
-        simpanData(FILE_KAMAR, daftarKamar, sizeof(Kamar), jumlahKamar);
-        printf("Status penghuni berhasil diubah.\n");
-        return;
-    }
-
-    printf("Status penghuni tersimpan, tetapi data kamar tidak ditemukan.\n");
-}
-
-
-
-
 //ini fungsi utamanya
 void menuPenghuni(void) {
 
@@ -434,8 +348,7 @@ void menuPenghuni(void) {
     printf("====================================\n");
 
     while (1) {
-        printf("\n1. Tambah Penghuni\n2. Daftar Riwayat Penghuni\n");
-        printf("3. Ubah Status Penghuni\n0. Kembali\n");
+        printf("\n1. Tambah Penghuni\n2. Daftar Riwayat Penghuni\n0. Kembali\n");
         int pilihan = inputAngka("Mau akses yang mana: ");
         printf("\n");
         
@@ -447,10 +360,6 @@ void menuPenghuni(void) {
         
         case 2:
             tampilkanDaftarRiwayatPenghuni();
-            break;
-
-        case 3:
-            ubahStatusPenghuni();
             break;
 
         case 0:
