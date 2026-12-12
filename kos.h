@@ -16,17 +16,29 @@ typedef struct {
 
 //punya jendra
 
+//ini untuk status di struct penghuni
 typedef enum{ 
-    tidakAktif=0, 
+    keluar=0,
     aktif, 
     nunggak, 
-    demo 
+    dp
 } statusMemberSuki;
 
+#define tidakAktif keluar
+
+//ini untuk status check in sama check out
+typedef struct
+{
+    short tanggal, bulan, tahun;
+} kapanNgekos;
+
+//buat isi penghuninya
 typedef struct {
     int id;
+    int nomorKamar;
+    char nama[50], noHp[20];
     statusMemberSuki status;
-    char nomorKamar[10], nama[50], noHp[20];
+    kapanNgekos Masuk, Berakhir;
 } Penghuni;
 
 
