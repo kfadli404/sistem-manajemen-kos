@@ -1,11 +1,10 @@
 /* Nama: Radit
 File: kamar.c
-Fitur: tambah, ubah, hapus, daftar kamar, denah kamar
+Fitur: tambah, ubah, hapus, daftar kamar
 Materi: struct, array, pointer, perulangan, file handling */
 #include "kos.h"       // Struct Kamar, konstanta, dan fungsi bantu dari utils.c.
 
 #define NOMOR_MAKS 100 // Nomor kamar paling besar.
-#define PER_BARIS  10  // Banyak kamar tiap baris denah.
 #define HARGA_KAMAR 500000 // Harga semua kamar sama.
 
 // static: hanya bisa diakses dari kamar.c.
@@ -119,23 +118,6 @@ static void hapusKamar(void) {
     printf("Kamar %d berhasil dihapus.\n", nomor);
 }
 
-// Menampilkan denah semua kamar, 10 kamar per baris.
-static void denahKamar(void) {
-    if (jumlah == 0) {
-        printf("Belum ada data kamar.\n");
-        return;
-    }
-
-    printf("\n=== DENAH KAMAR ===\n");
-    printf("[nomor:X] = terisi, [nomor:_] = kosong\n\n");
-
-    for (int i = 0; i < jumlah; i++) {
-        printf("[%03d:%c] ", daftar[i].nomor, daftar[i].terisi ? 'X' : '_');
-        // Pindah baris setelah 10 kamar atau di kamar terakhir.
-        if ((i + 1) % PER_BARIS == 0 || i == jumlah - 1) printf("\n");
-    }
-}
-
 // Menampilkan semua kamar dalam bentuk tabel.
 static void daftarKamar(void) {
     if (jumlah == 0) {
@@ -162,7 +144,6 @@ void menuKamar(void) {
         printf("2. Ubah kamar\n");
         printf("3. Hapus kamar\n");
         printf("4. Daftar kamar\n");
-        printf("5. Denah kamar\n");
         printf("0. Kembali\n");
         pilih = inputAngka("Pilih: ");
 
@@ -171,7 +152,6 @@ void menuKamar(void) {
             case 2: ubahKamar();     break;
             case 3: hapusKamar();    break;
             case 4: daftarKamar();   break;
-            case 5: denahKamar();    break;
             case 0: break; // Kembali ke menu utama.
             default: printf("Pilihan tidak valid!\n");
         }

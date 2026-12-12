@@ -48,9 +48,7 @@ static void hitungSemua(int harga, int telat, int bayar, int *denda, int *total,
 }
 
 // Cetak struk ke file teks pakai fprintf. diLunasi = keputusan admin (1 / 0)
-static void tulisStruk(int id, const char nama[], int kamar, int bulan, int tahun,
-                       const char tgl[], int harga, int denda, int total, int bayar,
-                       int kembalian, int diLunasi) {
+static void tulisStruk(int id, const char nama[], int kamar, int bulan, int tahun, const char tgl[], int harga, int denda, int total, int bayar, int kembalian, int diLunasi) {
     FILE *f = fopen(FILE_STRUK, "a");
     if (f == NULL) {
         printf("Gagal membuka file struk.\n");
@@ -168,7 +166,7 @@ static void bayarKos(void) {
     int diLunasi = 0;
     while (1) {
         printf("\nTagihan Rp %d | Uang diterima Rp %d\n", total, bayar);
-        printf("1. LUNAS\n2. MASIH KURANG\n0. Batal\n");
+        printf("1. LUNAS\n2. DP (MASIH KURANG)\n0. Batal\n");
         int pilih = inputAngka("Tentukan status pembayaran: ");
 
         if (pilih == 0) {
@@ -210,8 +208,8 @@ static void bayarKos(void) {
     jmlB++;
     simpanData(FILE_PEMBAYARAN, b, sizeof(Pembayaran), jmlB);
 
-    /* ---- 6. perbarui penghuni.dat: lunas atau belumBayar ---- */
-    p[idxP].status = diLunasi ? lunas : belumBayar;
+    /* ---- 6. perbarui status pembayaran penghuni ---- */
+    p[idxP].status = diLunasi ? lunas : dp;
     simpanData(FILE_PENGHUNI, p, sizeof(Penghuni), jmlP);
     printf("Status penghuni sekarang: %s\n", namaStatus(p[idxP].status));
 

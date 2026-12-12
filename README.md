@@ -38,7 +38,7 @@ Jalankan:
 
 ## Fitur
 
-1. **Kamar**: tambah, ubah, hapus kamar, denah per lantai
+1. **Kamar**: tambah, ubah, hapus, dan daftar kamar
 2. **Penghuni**: check-in, check-out, daftar penghuni
 3. **Pembayaran**: hitung tagihan, denda, kembalian, cetak struk (`struk_pembayaran.txt`)
 4. **Keluhan**: lapor kerusakan, ubah status, daftar keluhan

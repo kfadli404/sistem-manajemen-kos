@@ -101,6 +101,7 @@ void tampilkanTambahPenghuni()
         //untuk memasukkan data yang di perlukan
         kos1[penghuniSelanjutnya].id = penghuniSelanjutnya + 1;
         kos1[penghuniSelanjutnya].nomorKamar = kamar;
+        kos1[penghuniSelanjutnya].status = belumBayar;
 
         printf( "Nama Penghuni (format: Jendra_winata ): ");
         scanf("%49s", kos1[penghuniSelanjutnya].nama);
@@ -119,27 +120,6 @@ void tampilkanTambahPenghuni()
             
         }
 
-        //validasi status penghuni 
-        while (1)
-        {
-            char statusPenghuni[20];
-            printf("Status Penghuni (cth: aktif, atau dp): ");
-            scanf("%9s", statusPenghuni);
-            if (strcmp(statusPenghuni, "aktif") == 0 || strcmp(statusPenghuni, "Aktif") == 0 || strcmp(statusPenghuni, "AKTIF") == 0)
-            {
-                kos1[penghuniSelanjutnya].status = lunas;
-                break;
-            }
-            else if (strcmp(statusPenghuni, "dp") == 0 || strcmp(statusPenghuni, "Dp") == 0 || strcmp(statusPenghuni, "DP") == 0){
-                kos1[penghuniSelanjutnya].status = dp;
-                break;
-            }
-            else {
-                printf("status tidak di ketahui");
-                continue;
-            }
-        }
-        
         //untuk validasi kapan masuk ke kos
         while (1){
 
@@ -320,8 +300,8 @@ void tampilkanDaftarRiwayatPenghuni(){
 
         //BUAT PRINT STATUS KEAKTIFANNYA APAKAH KELUAR, AKTIF, DLL
         if ( kos1[i].status == keluar ) printf("keluar - ");
-        else if ( kos1[i].status == lunas ) printf("aktif - ");
-        else if ( kos1[i].status == belumBayar ) printf("nunggak - ");
+        else if ( kos1[i].status == lunas ) printf("lunas - ");
+        else if ( kos1[i].status == belumBayar ) printf("belum bayar - ");
         else if ( kos1[i].status == dp ) printf("dp - ");
         else printf("belum pernah ngekos - ");
 
