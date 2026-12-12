@@ -1,4 +1,4 @@
-# Sistem Manajemen Kossan-kosan
+# Sistem Manajemen Kos-kosan
 
 Tugas Besar Praktikum Dasar Pemrograman (masih dalam pengerjaan).
 
