@@ -5,15 +5,6 @@
 #define DENDA_PER_HARI 20000
 #define FILE_STRUK "struk_pembayaran.txt"
 
-static int inputRentang(const char *pesan, int min, int maks) {
-    int x;
-    while (1) {
-        x = inputAngka(pesan);
-        if (x >= min && x <= maks) return x;
-        printf("Harus antara %d dan %d!\n", min, maks);
-    }
-}
-
 static const char *namaStatus(status s) {
     switch (s) {
         case lunas:      return "LUNAS";
@@ -48,8 +39,7 @@ static void hitungSemua(int harga, int telat, int bayar, int *denda, int *total,
 }
 
 // Cetak struk ke file teks. diLunasi ditentukan dari kecukupan uang yang diterima.
-static void tulisStruk(int id, const char nama[], int kamar, int bulan, int tahun,
-                       const char tgl[], int harga, int denda, int total, int bayar,
+static void tulisStruk(int id, const char nama[], int kamar, int harga, int denda, int total, int bayar,
                        int kembalian, int diLunasi) {
     FILE *f = fopen(FILE_STRUK, "a");
     if (f == NULL) {
@@ -61,8 +51,6 @@ static void tulisStruk(int id, const char nama[], int kamar, int bulan, int tahu
     fprintf(f, "ID Penghuni : %d\n", id);
     fprintf(f, "Nama        : %s\n", nama);
     fprintf(f, "No. Kamar   : %d\n", kamar);
-    fprintf(f, "Periode     : %02d/%d\n", bulan, tahun);
-    fprintf(f, "Tgl Bayar   : %s\n", tgl);
     fprintf(f, "Harga Kamar : Rp %d\n", harga);
     fprintf(f, "Denda       : Rp %d\n", denda);
     fprintf(f, "Total       : Rp %d\n", total);
@@ -141,10 +129,6 @@ static void bayarKos(void) {
     printf("Harga   : Rp %d\n\n", hargaKamar);
 
    
-    int bulan = inputRentang("Bulan (1-12): ", 1, 12);
-    int tahun = inputRentang("Tahun: ", 2000, 2100);
-    char tgl[20];
-    inputTeks("Tanggal Bayar: ", tgl, sizeof(tgl));
     int telat = inputAngka("Terlambat (hari): ");
     if (telat < 0) telat = 0;
 
@@ -173,17 +157,9 @@ static void bayarKos(void) {
         printf("Kurang: Rp %d (BELUM LUNAS)\n", total - bayar);
     }
 
-    printf("1. Simpan pembayaran (dicatat oleh admin)\n");
-    printf("0. Batal\n");
-    int konfirmasi = inputAngka("Konfirmasi: ");
-    if (konfirmasi != 1) {
-        printf("Pembayaran dibatalkan.\n");
-        return;
-    }
-
     b[jmlB].idPenghuni = p[idxP].id;
-    b[jmlB].bulan = bulan;
-    b[jmlB].tahun = tahun;
+    b[jmlB].bulan = 0;
+    b[jmlB].tahun = 0;
     b[jmlB].total = diLunasi ? total : bayar;
     b[jmlB].denda = diLunasi ? denda : 0;
     jmlB++;
@@ -200,8 +176,8 @@ static void bayarKos(void) {
         simpanData(FILE_KAMAR, k, sizeof(Kamar), jmlK);
     }
 
-    tulisStruk(p[idxP].id, p[idxP].nama, nomorKamar, bulan, tahun,
-               tgl, hargaKamar, denda, total, bayar, kembalian, diLunasi);
+    tulisStruk(p[idxP].id, p[idxP].nama, nomorKamar, hargaKamar, denda, total,
+               bayar, kembalian, diLunasi);
 }
 
 static void lihatData(void) {
@@ -217,9 +193,9 @@ static void lihatData(void) {
     }
 
     for (int i = 0; i < jmlB; i++) {
-        printf("%d. ID: %d (%s) | %02d/%d | Denda: Rp %d | Dibayar: Rp %d\n",
+        printf("%d. ID: %d (%s) | Denda: Rp %d | Dibayar: Rp %d\n",
                i + 1, b[i].idPenghuni, namaPenghuni(p, jmlP, b[i].idPenghuni),
-               b[i].bulan, b[i].tahun, b[i].denda, b[i].total);
+               b[i].denda, b[i].total);
     }
 }
 
