@@ -4,17 +4,16 @@ Fitur: check-in, check-out, daftar penghuni
 Materi: input string, struct, file handling*/
 #include "kos.h"
 #include <string.h>
-#define MAKSIMAL_PENGHUNI MAKS
 #define TAHUN_SEKARANG 2026 
 
 //daftar penghuni saat ini
-static Penghuni kos1[MAKSIMAL_PENGHUNI]={0};
+static Penghuni kos1[MAKS]={0};
 
 static int jumlahPenghuniSaatIni;
 
 static void muatDaftarPenghuni(void)
 {
-    jumlahPenghuniSaatIni = muatData(FILE_PENGHUNI, kos1, sizeof(Penghuni), MAKSIMAL_PENGHUNI);
+    jumlahPenghuniSaatIni = muatData(FILE_PENGHUNI, kos1, sizeof(Penghuni), MAKS);
     if (jumlahPenghuniSaatIni == 0) {
         FILE *file = fopen(FILE_PENGHUNI, "rb");
         if (file != NULL) {
@@ -23,7 +22,7 @@ static void muatDaftarPenghuni(void)
             return;
         }
 
-        while (jumlahPenghuniSaatIni < MAKSIMAL_PENGHUNI &&
+        while (jumlahPenghuniSaatIni < MAKS &&
                kos1[jumlahPenghuniSaatIni].id != 0) {
             jumlahPenghuniSaatIni++;
         }
@@ -43,7 +42,7 @@ void tampilkanTambahPenghuni()
 
     while (1)
     {
-        if (jumlahPenghuniSaatIni >= MAKSIMAL_PENGHUNI) {
+        if (jumlahPenghuniSaatIni >= MAKS) {
             printf("Data penghuni sudah penuh!\n");
             return;
         }
@@ -53,7 +52,7 @@ void tampilkanTambahPenghuni()
         //untuk mengetahui ingin menghuni kamar berapa
         int kamar, statusKamar = 1;
         printf("\t====Ketik 0 untuk kembali====\n\n");
-        kamar = inputAngka("Silahkan pilih nomor kamar (1-20): ");
+        kamar = inputAngka("Silahkan pilih nomor kamar (1-100): ");
 
         //jika user tekan 0 maka bakal kembali ke menu sebelumnya
         if (kamar == 0)
@@ -63,9 +62,9 @@ void tampilkanTambahPenghuni()
         
 
         //antisipasi kalau user nginput tidak sesuai
-        if (kamar < 1 || kamar > 20 )
+        if (kamar < 1 || kamar > MAKS )
         {
-            printf("Nomor kamar harus antara 1 dan 20!\n\n");
+            printf("Nomor kamar harus antara 1 dan %d!\n\n", MAKS);
             continue;
         }
 

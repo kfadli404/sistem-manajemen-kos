@@ -4,7 +4,6 @@ Fitur: tambah, ubah, hapus, daftar kamar
 Materi: struct, array, pointer, perulangan, file handling */
 #include "kos.h"       // Struct Kamar, konstanta, dan fungsi bantu dari utils.c.
 
-#define NOMOR_MAKS 100 // Nomor kamar paling besar.
 #define HARGA_KAMAR 500000 // Harga semua kamar sama.
 
 // static: hanya bisa diakses dari kamar.c.
@@ -51,7 +50,7 @@ static void tambahKamar(void) {
     }
 
     // Nomor kamar tidak boleh sama dengan yang sudah ada.
-    int nomor = inputRentang("Nomor kamar (1-100): ", 1, NOMOR_MAKS);
+    int nomor = inputRentang("Nomor kamar (1-100): ", 1, MAKS);
     if (cariKamar(nomor) != NULL) {
         printf("Kamar nomor %d sudah ada!\n", nomor);
         return;
@@ -82,7 +81,7 @@ static void ubahKamar(void) {
         return;
     }
 
-    int baru = inputRentang("Nomor baru (1-100): ", 1, NOMOR_MAKS);
+    int baru = inputRentang("Nomor baru (1-100): ", 1, MAKS);
     if (cariKamar(baru) != NULL) {
         printf("Kamar nomor %d sudah ada!\n", baru);
         return;
