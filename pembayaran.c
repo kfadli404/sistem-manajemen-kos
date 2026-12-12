@@ -21,6 +21,16 @@ static const char *namaPenghuni(const Penghuni p[], int jumlah, int id) {
     return "(tidak dikenal)";
 }
 
+static long totalDibayar(const Pembayaran b[], int jumlah, int idPenghuni) {
+    long total = 0;
+    for (int i = 0; i < jumlah; i++) {
+        if (b[i].idPenghuni == idPenghuni) {
+            total += b[i].total;
+        }
+    }
+    return total;
+}
+
 // Hitung denda, total, dan kembalian lewat pointer (*)
 static void hitungSemua(int harga, int telat, int bayar, int *denda, int *total, int *kembalian) {
     if (telat > 0) {
@@ -40,7 +50,7 @@ static void hitungSemua(int harga, int telat, int bayar, int *denda, int *total,
 
 // Cetak struk ke file teks dengan status hasil pembayaran.
 static void tulisStruk(int id, const char nama[], int kamar, int harga, int denda, int total, int bayar,
-                       int kembalian, status statusBayar) {
+                       int kembalian, status statusBayar, int sisaSebelum) {
     FILE *f = fopen(FILE_STRUK, "a");
     if (f == NULL) {
         printf("Gagal membuka file struk.\n");
@@ -57,18 +67,19 @@ static void tulisStruk(int id, const char nama[], int kamar, int harga, int dend
     fprintf(f, "Uang Bayar  : Rp %d\n", bayar);
 
     if (statusBayar == lunas) {
-        if (bayar >= total) {
+        if (kembalian > 0) {
             fprintf(f, "Kembalian   : Rp %d\n", kembalian);
         }
         fprintf(f, "Status      : LUNAS\n");
     } else {
-        fprintf(f, "Kurang      : Rp %d\n", total - bayar);
+        int kurang = sisaSebelum - bayar;
+        if (kurang < 0) kurang = 0;
+        fprintf(f, "Kurang      : Rp %d\n", kurang);
         fprintf(f, "Status      : %s\n", namaStatus(statusBayar));
     }
     fprintf(f, "============================\n\n");
 
     fclose(f);
-    printf("Struk tersimpan ke %s\n", FILE_STRUK);
 }
 
 static void bayarKos(void) {
@@ -128,6 +139,10 @@ static void bayarKos(void) {
     printf("Kamar   : %d\n", nomorKamar);
     printf("Harga   : Rp %d\n\n", hargaKamar);
 
+    if (p[idxP].status == lunas) {
+        printf("Penghuni ini sudah LUNAS. Tidak ada tagihan yang perlu dibayar.\n");
+        return;
+    }
    
     int telat = inputAngka("Terlambat (hari): ");
     if (telat < 0) telat = 0;
@@ -135,8 +150,17 @@ static void bayarKos(void) {
     int denda = 0, total = 0, kembalian = 0;
     hitungSemua(hargaKamar, telat, 0, &denda, &total, &kembalian);
 
+    long sudahDibayar = totalDibayar(b, jmlB, p[idxP].id);
+    if (sudahDibayar < 0) sudahDibayar = 0;
+    int sisaSebelum = total - (int)sudahDibayar;
+    if (sisaSebelum < 0) sisaSebelum = 0;
+
     printf("\nHarga: Rp %d | Denda: Rp %d | Total tagihan: Rp %d\n",
            hargaKamar, denda, total);
+    if (sudahDibayar > 0) {
+        printf("Sudah dibayar: Rp %ld\n", sudahDibayar);
+        printf("Masih kurang : Rp %d\n", sisaSebelum);
+    }
 
     int bayar = inputAngka("Uang Bayar: Rp ");
     if (bayar <= 0) {
@@ -144,33 +168,24 @@ static void bayarKos(void) {
         return;
     }
 
-    hitungSemua(hargaKamar, telat, bayar, &denda, &total, &kembalian);
-
-   
-    status statusBayar = bayar >= total ? lunas : belumBayar;
-    printf("\nTagihan Rp %d | Uang diterima Rp %d\n", total, bayar);
+    status statusBayar = bayar >= sisaSebelum ? lunas : belumBayar;
+    kembalian = bayar > sisaSebelum ? bayar - sisaSebelum : 0;
+    printf("\nTagihan Rp %d | Uang diterima Rp %d\n", sisaSebelum, bayar);
 
     if (statusBayar == lunas) {
-        if (bayar > total) printf("Kembalian: Rp %d (LUNAS)\n", kembalian);
+        if (kembalian > 0) printf("Kembalian: Rp %d (LUNAS)\n", kembalian);
         else               printf("Status: LUNAS\n");
     } else {
-        printf("Kurang: Rp %d (BELUM LUNAS)\n", total - bayar);
-        int konfirmasiDP;
-        do {
-            printf("Catat pembayaran sebagian ini sebagai DP?\n");
-            printf("1. Ya, catat sebagai DP\n");
-            printf("0. Tidak, tetap BELUM BAYAR\n");
-            konfirmasiDP = inputAngka("Konfirmasi admin: ");
-            if (konfirmasiDP != 0 && konfirmasiDP != 1) {
-                printf("Pilihan hanya 1 atau 0.\n");
-            }
-        } while (konfirmasiDP != 0 && konfirmasiDP != 1);
-        if (konfirmasiDP == 1) statusBayar = dp;
+        statusBayar = dp;
+        printf("Kurang: Rp %d (DP)\n", sisaSebelum - bayar);
     }
 
     b[jmlB].idPenghuni = p[idxP].id;
-    b[jmlB].total = statusBayar == lunas ? total : bayar;
+    b[jmlB].bulan = 0;
+    b[jmlB].tahun = 0;
+    b[jmlB].total = bayar > sisaSebelum ? sisaSebelum : bayar;
     b[jmlB].denda = statusBayar == lunas ? denda : 0;
+    b[jmlB].statusPembayaran = statusBayar;
     jmlB++;
     simpanData(FILE_PEMBAYARAN, b, sizeof(Pembayaran), jmlB);
 
@@ -186,7 +201,7 @@ static void bayarKos(void) {
     }
 
     tulisStruk(p[idxP].id, p[idxP].nama, nomorKamar, hargaKamar, denda, total,
-               bayar, kembalian, statusBayar);
+               bayar, kembalian, statusBayar, sisaSebelum);
 }
 
 static void lihatData(void) {
@@ -202,8 +217,10 @@ static void lihatData(void) {
     }
 
     for (int i = 0; i < jmlB; i++) {
-        printf("%d. ID: %d (%s) | Denda: Rp %d | Dibayar: Rp %d\n",
+        status statusRiwayat = b[i].statusPembayaran;
+        printf("%d. ID: %d (%s) | Status: %s | Denda: Rp %d | Dibayar: Rp %d\n",
                i + 1, b[i].idPenghuni, namaPenghuni(p, jmlP, b[i].idPenghuni),
+               namaStatus(statusRiwayat),
                b[i].denda, b[i].total);
     }
 }
