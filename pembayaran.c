@@ -84,8 +84,6 @@ static void tulisStruk(int id, const char nama[], int kamar, int bulan, int tahu
 }
 
 static void bayarKos(void) {
-    bersihkanLayar();
-
     Penghuni p[MAKS];
     Kamar k[MAKS];
     Pembayaran b[MAKS];
@@ -207,8 +205,6 @@ static void bayarKos(void) {
 }
 
 static void lihatData(void) {
-    bersihkanLayar();
-
     Pembayaran b[MAKS];
     Penghuni p[MAKS];
     int jmlB = muatData(FILE_PEMBAYARAN, b, sizeof(Pembayaran), MAKS);
@@ -229,7 +225,6 @@ static void lihatData(void) {
 
 void menuPembayaran(void) {
     int pilih;
-    bersihkanLayar();
     do {
         printf("\n=== MENU PEMBAYARAN (ADMIN) ===\n");
         printf("1. Bayar Tagihan\n");
