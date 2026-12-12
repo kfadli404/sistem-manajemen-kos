@@ -31,22 +31,6 @@ static void tulisPemasukan(FILE *out) {
     fprintf(out, "Total pemasukan: Rp %ld\n", total);
 }
 
-static void tulisPenunggak(FILE *out) {
-    Penghuni p[MAKS];
-    int n = muatData(FILE_PENGHUNI, p, sizeof(Penghuni), MAKS);
-    int jumlah = 0;
-
-    fprintf(out, "--- DAFTAR PENUNGGAK ---\n");
-    for (int i = 0; i < n; i++) {
-        if (p[i].status != belumBayar) continue;
-        jumlah++;
-        fprintf(out, "%d. ID: %d | %s | Kamar: %d | HP: %s\n",
-                jumlah, p[i].id, p[i].nama, p[i].nomorKamar, p[i].noHp);
-    }
-    if (jumlah == 0) fprintf(out, "Tidak ada penunggak.\n");
-    else fprintf(out, "Jumlah penunggak: %d orang\n", jumlah);
-}
-
 static void tulisKamarTerisi(FILE *out) {
     Kamar k[MAKS];
     int n = muatData(FILE_KAMAR, k, sizeof(Kamar), MAKS);
@@ -60,8 +44,8 @@ static void tulisKamarTerisi(FILE *out) {
     for (int i = 0; i < n; i++) {
         if (!k[i].terisi) continue;
         terisi++;
-        fprintf(out, "Kamar %d | Lantai %d | Harga Rp %d\n",
-                k[i].nomor, k[i].lantai, k[i].harga);
+        fprintf(out, "Kamar %d | Harga Rp %d\n",
+                k[i].nomor, k[i].harga);
     }
     fprintf(out, "Terisi: %d dari %d kamar (%.1f%%)\n",
             terisi, n, terisi * 100.0 / n);
@@ -78,8 +62,6 @@ static void eksporLaporan(void) {
     fprintf(f, "=========== LAPORAN KOS-KOSAN ===========\n\n");
     tulisPemasukan(f);
     fprintf(f, "\n");
-    tulisPenunggak(f);
-    fprintf(f, "\n");
     tulisKamarTerisi(f);
     fclose(f);
     printf("Laporan berhasil diekspor ke %s\n", FILE_LAPORAN);
@@ -90,17 +72,16 @@ void menuLaporan(void) {
     bersihkanLayar();
     do {
         printf("\n=== MENU LAPORAN ===\n");
-        printf("1. Total pemasukan\n2. Daftar penunggak\n");
-        printf("3. Kamar terisi\n4. Ekspor laporan ke file\n0. Kembali\n");
+        printf("1. Total pemasukan\n");
+        printf("2. Kamar terisi\n3. Ekspor laporan ke file\n0. Kembali\n");
         pilih = inputAngka("Pilih: ");
         printf("\n");
 
-        if (pilih >= 1 && pilih <= 4) bersihkanLayar();
+        if (pilih >= 1 && pilih <= 3) bersihkanLayar();
         switch (pilih) {
             case 1: tulisPemasukan(stdout);   break;
-            case 2: tulisPenunggak(stdout);   break;
-            case 3: tulisKamarTerisi(stdout); break;
-            case 4: eksporLaporan();          break;
+            case 2: tulisKamarTerisi(stdout); break;
+            case 3: eksporLaporan();          break;
             case 0: break;
             default: printf("Pilihan tidak valid!\n");
         }
