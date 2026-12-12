@@ -4,8 +4,8 @@ Fitur: tambah, ubah, hapus, daftar kamar, denah per lantai
 Materi: struct, array, pointer, perulangan, file handling */
 #include "kos.h"       // Struct Kamar, konstanta, dan fungsi bantu dari utils.c.
 
-#define NOMOR_MAKS  99 // Nomor kamar paling besar.
-#define LANTAI_MAKS 9  // Lantai paling tinggi.
+#define NOMOR_MAKS  20 // Nomor kamar paling besar.
+#define LANTAI_MAKS 5  // Lantai paling tinggi.
 #define HARGA_DASAR   900000 // Harga kamar di lantai 1.
 #define SELISIH_HARGA 50000  // Potongan harga tiap naik 1 lantai.
 
@@ -56,7 +56,7 @@ static void tambahKamar(void) {
     }
 
     // Nomor kamar tidak boleh sama dengan yang sudah ada.
-    int nomor = inputRentang("Nomor kamar (1-99): ", 1, NOMOR_MAKS);
+    int nomor = inputRentang("Nomor kamar (1-20): ", 1, NOMOR_MAKS);
     if (cariKamar(nomor) != NULL) {
         printf("Kamar nomor %d sudah ada!\n", nomor);
         return;
@@ -64,7 +64,7 @@ static void tambahKamar(void) {
 
     Kamar *baru = &daftar[jumlah]; // Pointer ke slot kosong berikutnya.
     baru->nomor  = nomor;
-    baru->lantai = inputRentang("Lantai (1-9): ", 1, LANTAI_MAKS);
+    baru->lantai = inputRentang("Lantai (1-5): ", 1, LANTAI_MAKS);
     baru->harga  = hargaLantai(baru->lantai); // Harga otomatis dari lantai.
     baru->terisi = 0;              // Kamar baru masih kosong.
     jumlah++;
