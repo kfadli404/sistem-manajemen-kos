@@ -1,4 +1,4 @@
-# Sistem Manajemen Kos-kosan
+# Sistem Manajemen Kossan-kosan
 
 Tugas Besar Praktikum Dasar Pemrograman (masih dalam pengerjaan).
 
@@ -36,7 +36,6 @@ Jalankan:
 - `utils.c`: fungsi bantu input dan simpan/muat data
 - `kamar.c`, `penghuni.c`, `pembayaran.c`, `keluhan.c`, `pencarian.c`, `laporan.c`: tiap fitur
 
-  
 ## Fitur
 
 1. **Kamar**: tambah, ubah, hapus kamar, denah per lantai
@@ -52,14 +51,14 @@ Jalankan:
 
 ## Pembagian Tugas
 
-| Fitur | File | Anggota |
-|-------|------|---------|
-| Kamar | `kamar.c` | Radit |
-| Penghuni | `penghuni.c` | Jendra |
-| Pembayaran | `pembayaran.c` | Angel |
-| Keluhan | `keluhan.c` | Khairul |
-| Pencarian | `pencarian.c` | Hamizan |
-| Laporan + README | `laporan.c`, `README.md` | Martin |
+| Fitur            | File                     | Anggota |
+| ---------------- | ------------------------ | ------- |
+| Kamar            | `kamar.c`                | Radit   |
+| Penghuni         | `penghuni.c`             | Jendra  |
+| Pembayaran       | `pembayaran.c`           | Angel   |
+| Keluhan          | `keluhan.c`              | Khairul |
+| Pencarian        | `pencarian.c`            | Hamizan |
+| Laporan + README | `laporan.c`, `README.md` | Martin  |
 
 File bersama (`main.c`, `kos.h`, `utils.c`) dijaga oleh ketua.
 
