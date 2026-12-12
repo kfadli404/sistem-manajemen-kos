@@ -44,6 +44,7 @@ typedef struct {
 
 typedef struct {
     int idPenghuni, bulan, tahun, total, denda;
+    status statusPembayaran;
 } Pembayaran;
 
 typedef enum { BARU, DIPROSES, SELESAI } Status;
