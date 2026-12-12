@@ -68,7 +68,8 @@ static void bayarKos(void) {
     int idxP = -1;
 
     for (int i = 0; i < jmlP; i++) {
-        if (p[i].id == idCari && p[i].status != tidakAktif) {
+        if (p[i].id == idCari &&
+            (p[i].status == aktif || p[i].status == nunggak || p[i].status == dp)) {
             idxP = i;
             break;
         }
@@ -95,6 +96,10 @@ static void bayarKos(void) {
     }
 
     int bulan = inputAngka("Bulan (1-12): ");
+    if (bulan < 1 || bulan > 12) {
+        printf("Bulan tidak valid.\n");
+        return;
+    }
     int tahun = inputAngka("Tahun: ");
     char tgl[20];
     inputTeks("Tanggal Bayar: ", tgl, sizeof(tgl));
@@ -125,11 +130,14 @@ static void bayarKos(void) {
         b[jmlB].idPenghuni = p[idxP].id;
         b[jmlB].bulan = bulan;
         b[jmlB].tahun = tahun;
-        b[jmlB].total = total;
-        b[jmlB].denda = denda;
+        b[jmlB].total = (bayar >= total) ? total : bayar;
+        b[jmlB].denda = (bayar >= total) ? denda : 0;
         jmlB++;
         simpanData(FILE_PEMBAYARAN, b, sizeof(Pembayaran), jmlB);
     }
+
+    p[idxP].status = (bayar >= total) ? aktif : nunggak;
+    simpanData(FILE_PENGHUNI, p, sizeof(Penghuni), jmlP);
 
     tulisStruk(p[idxP].id, p[idxP].nama, nomorKamar, bulan, tahun,
                tgl, hargaKamar, denda, total, bayar, kembalian);

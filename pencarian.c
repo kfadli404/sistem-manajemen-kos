@@ -36,8 +36,17 @@ static int cariBinaryId(const Penghuni daftar[], int kiri, int kanan, int target
 }
 
 static void cetakPenghuni(const Penghuni *p) {
-    printf("ID: %d | Nama: %s | Kamar: %.3s | HP: %s | Status: %s\n",
-           p->id, p->nama, p->nomorKamar, p->noHp, p->status != tidakAktif ? "Aktif" : "Nonaktif");
+    const char *status;
+    switch (p->status) {
+        case aktif:   status = "Aktif";   break;
+        case nunggak: status = "Nunggak"; break;
+        case dp:      status = "DP";      break;
+        case keluar:
+        default:      status = "Keluar";  break;
+    }
+
+    printf("ID: %d | Nama: %s | Kamar: %d | HP: %s | Status: %s\n",
+           p->id, p->nama, p->nomorKamar, p->noHp, status);
 }
 
 void menuPencarian(void) {

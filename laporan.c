@@ -40,7 +40,7 @@ static void tulisPenunggak(FILE *out) {
     for (int i = 0; i < n; i++) {
         if (p[i].status != nunggak) continue;
         jumlah++;
-        fprintf(out, "%d. ID: %d | %s | Kamar: %.3s | HP: %s\n",
+        fprintf(out, "%d. ID: %d | %s | Kamar: %d | HP: %s\n",
                 jumlah, p[i].id, p[i].nama, p[i].nomorKamar, p[i].noHp);
     }
     if (jumlah == 0) fprintf(out, "Tidak ada penunggak.\n");

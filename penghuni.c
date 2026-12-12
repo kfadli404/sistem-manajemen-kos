@@ -81,7 +81,7 @@ void tampilkanTambahPenghuni()
         //untuk mengetahui ingin menghuni kamar berapa
         int kamar, statusKamar = 1;
         printf("\t====Ketik 0 untuk kembali====\n\n");
-        kamar = inputAngka("Silahkan pilih nomor kamar (1-99): ");
+        kamar = inputAngka("Silahkan pilih nomor kamar (1-20): ");
 
         //jika user tekan 0 maka bakal kembali ke menu sebelumnya
         if (kamar == 0)
@@ -91,9 +91,9 @@ void tampilkanTambahPenghuni()
         
 
         //antisipasi kalau user nginput tidak sesuai
-        if (kamar < 1 || kamar > 99 )
+        if (kamar < 1 || kamar > 20 )
         {
-            printf("Nomor kamar harus antara 1 dan 99!\n\n");
+            printf("Nomor kamar harus antara 1 dan 20!\n\n");
             continue;
         }
 
