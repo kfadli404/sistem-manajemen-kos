@@ -152,8 +152,15 @@ static void bayarKos(void) {
 
     long sudahDibayar = totalDibayar(b, jmlB, p[idxP].id);
     if (sudahDibayar < 0) sudahDibayar = 0;
-    int sisaSebelum = total - (int)sudahDibayar;
-    if (sisaSebelum < 0) sisaSebelum = 0;
+    long sisaLong = (long)total - sudahDibayar;
+    int sisaSebelum = sisaLong > 0 ? (int)sisaLong : 0;
+
+    if (sisaSebelum == 0) {
+        printf("Tagihan sudah lunas.\n");
+        p[idxP].status = lunas;
+        simpanData(FILE_PENGHUNI, p, sizeof(Penghuni), jmlP);
+        return;
+    }
 
     printf("\nHarga: Rp %d | Denda: Rp %d | Total tagihan: Rp %d\n",
            hargaKamar, denda, total);
