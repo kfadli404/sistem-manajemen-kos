@@ -79,7 +79,7 @@ static void bayarKos(void) {
         return;
     }
 
-    int nomorKamar = atoi(p[idxP].nomorKamar);
+    int nomorKamar = p[idxP].nomorKamar;
     int hargaKamar = -1;
 
     for (int i = 0; i < jmlK; i++) {
