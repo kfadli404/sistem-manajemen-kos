@@ -38,9 +38,9 @@ static int cariBinaryId(const Penghuni daftar[], int kiri, int kanan, int target
 static void cetakPenghuni(const Penghuni *p) {
     const char *status;
     switch (p->status) {
-        case aktif:   status = "Aktif";   break;
-        case nunggak: status = "Nunggak"; break;
-        case dp:      status = "DP";      break;
+        case lunas:      status = "Lunas";       break;
+        case belumBayar: status = "Belum Bayar"; break;
+        case dp:         status = "DP";          break;
         case keluar:
         default:      status = "Keluar";  break;
     }
