@@ -47,8 +47,10 @@ static void hitungSemua(int harga, int telat, int bayar, int *denda, int *total,
     }
 }
 
-// Cetak struk ke file teks pakai fprintf. diLunasi = keputusan admin (1 / 0)
-static void tulisStruk(int id, const char nama[], int kamar, int bulan, int tahun, const char tgl[], int harga, int denda, int total, int bayar, int kembalian, int diLunasi) {
+// Cetak struk ke file teks. diLunasi ditentukan dari kecukupan uang yang diterima.
+static void tulisStruk(int id, const char nama[], int kamar, int bulan, int tahun,
+                       const char tgl[], int harga, int denda, int total, int bayar,
+                       int kembalian, int diLunasi) {
     FILE *f = fopen(FILE_STRUK, "a");
     if (f == NULL) {
         printf("Gagal membuka file struk.\n");
@@ -69,8 +71,6 @@ static void tulisStruk(int id, const char nama[], int kamar, int bulan, int tahu
     if (diLunasi) {
         if (bayar >= total) {
             fprintf(f, "Kembalian   : Rp %d\n", kembalian);
-        } else {
-            fprintf(f, "Catatan     : kurang Rp %d, dinyatakan lunas oleh admin\n", total - bayar);
         }
         fprintf(f, "Status      : LUNAS\n");
     } else {
@@ -163,34 +163,8 @@ static void bayarKos(void) {
     hitungSemua(hargaKamar, telat, bayar, &denda, &total, &kembalian);
 
    
-    int diLunasi = 0;
-    while (1) {
-        printf("\nTagihan Rp %d | Uang diterima Rp %d\n", total, bayar);
-        printf("1. LUNAS\n2. DP (MASIH KURANG)\n0. Batal\n");
-        int pilih = inputAngka("Tentukan status pembayaran: ");
-
-        if (pilih == 0) {
-            printf("Pembayaran dibatalkan.\n");
-            return;
-        }
-        if (pilih == 1) {
-            diLunasi = 1;
-            if (bayar < total) {
-                printf("Peringatan: uang kurang Rp %d, tetap dicatat LUNAS sesuai keputusan Anda.\n",
-                       total - bayar);
-            }
-            break;
-        }
-        if (pilih == 2) {
-            if (bayar >= total) {
-                printf("Uang sudah mencukupi tagihan, tidak bisa dicatat kurang.\n");
-                continue;
-            }
-            diLunasi = 0;
-            break;
-        }
-        printf("Pilihan tidak ada!\n");
-    }
+    int diLunasi = bayar >= total;
+    printf("\nTagihan Rp %d | Uang diterima Rp %d\n", total, bayar);
 
     if (diLunasi) {
         if (bayar > total) printf("Kembalian: Rp %d (LUNAS)\n", kembalian);
@@ -199,7 +173,14 @@ static void bayarKos(void) {
         printf("Kurang: Rp %d (BELUM LUNAS)\n", total - bayar);
     }
 
-   
+    printf("1. Simpan pembayaran (dicatat oleh admin)\n");
+    printf("0. Batal\n");
+    int konfirmasi = inputAngka("Konfirmasi: ");
+    if (konfirmasi != 1) {
+        printf("Pembayaran dibatalkan.\n");
+        return;
+    }
+
     b[jmlB].idPenghuni = p[idxP].id;
     b[jmlB].bulan = bulan;
     b[jmlB].tahun = tahun;
@@ -208,8 +189,8 @@ static void bayarKos(void) {
     jmlB++;
     simpanData(FILE_PEMBAYARAN, b, sizeof(Pembayaran), jmlB);
 
-    /* ---- 6. perbarui status pembayaran penghuni ---- */
-    p[idxP].status = diLunasi ? lunas : dp;
+    /* ---- 6. perbarui penghuni.dat: lunas atau belumBayar ---- */
+    p[idxP].status = diLunasi ? lunas : belumBayar;
     simpanData(FILE_PENGHUNI, p, sizeof(Penghuni), jmlP);
     printf("Status penghuni sekarang: %s\n", namaStatus(p[idxP].status));
 
@@ -245,7 +226,7 @@ static void lihatData(void) {
 void menuPembayaran(void) {
     int pilih;
     do {
-        printf("\n=== MENU PEMBAYARAN ===\n");
+        printf("\n=== MENU PEMBAYARAN (ADMIN) ===\n");
         printf("1. Bayar Tagihan\n");
         printf("2. Lihat Riwayat\n");
         printf("0. Kembali\n");
