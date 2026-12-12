@@ -53,6 +53,7 @@ void menuPencarian(void) {
     Penghuni daftar[MAKS];
     int pilih;
 
+    bersihkanLayar();
     do {
         printf("\n--- PENCARIAN & URUTKAN PENGHUNI ---\n");
         printf("1. Cari by ID\n2. Cari by Nama\n3. Urutkan by ID\n4. Urutkan by Nama\n0. Kembali\n");
@@ -64,6 +65,7 @@ void menuPencarian(void) {
             continue;
         }
 
+        bersihkanLayar();
         int jumlah = muatData(FILE_PENGHUNI, daftar, sizeof(Penghuni), MAKS);
         if (jumlah == 0) {
             printf("Data penghuni kosong!\n");

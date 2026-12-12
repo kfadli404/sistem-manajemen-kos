@@ -3,6 +3,7 @@
 int main(void) {
     int pilih;
 
+    bersihkanLayar();
     printf("====================================\n");
     printf("    SISTEM MANAJEMEN KOS-KOSAN\n");
     printf("====================================\n");
@@ -13,12 +14,12 @@ int main(void) {
         pilih = inputAngka("Pilih: ");
 
         switch (pilih) {
-            case 1: menuKamar(); break;
-            case 2: menuPenghuni(); break;
-            case 3: menuPembayaran(); break;
-            case 4: menuKeluhan(); break;
-            case 5: menuPencarian(); break;
-            case 6: menuLaporan(); break;
+            case 1: menuKamar(); bersihkanLayar(); break;
+            case 2: menuPenghuni(); bersihkanLayar(); break;
+            case 3: menuPembayaran(); bersihkanLayar(); break;
+            case 4: menuKeluhan(); bersihkanLayar(); break;
+            case 5: menuPencarian(); bersihkanLayar(); break;
+            case 6: menuLaporan(); bersihkanLayar(); break;
             case 0: printf("Terima kasih!\n"); break;
             default: printf("Pilihan tidak ada!\n");
         }

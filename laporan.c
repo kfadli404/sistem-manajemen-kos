@@ -68,6 +68,8 @@ static void tulisKamarTerisi(FILE *out) {
 }
 
 static void eksporLaporan(void) {
+    bersihkanLayar();
+
     FILE *f = fopen(FILE_LAPORAN, "w");
     if (f == NULL) {
         printf("Gagal membuat %s\n", FILE_LAPORAN);
@@ -85,6 +87,7 @@ static void eksporLaporan(void) {
 
 void menuLaporan(void) {
     int pilih;
+    bersihkanLayar();
     do {
         printf("\n=== MENU LAPORAN ===\n");
         printf("1. Total pemasukan\n2. Daftar penunggak\n");
@@ -92,6 +95,7 @@ void menuLaporan(void) {
         pilih = inputAngka("Pilih: ");
         printf("\n");
 
+        if (pilih >= 1 && pilih <= 4) bersihkanLayar();
         switch (pilih) {
             case 1: tulisPemasukan(stdout);   break;
             case 2: tulisPenunggak(stdout);   break;

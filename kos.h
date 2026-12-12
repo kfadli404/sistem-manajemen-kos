@@ -55,6 +55,7 @@ typedef struct {
 } Keluhan;
 
 /* utils.c */
+void bersihkanLayar(void);
 int  muatData(const char *file, void *data, size_t ukuran, int maks);
 void simpanData(const char *file, const void *data, size_t ukuran, int jumlah);
 int  inputAngka(const char *pesan);

@@ -29,6 +29,8 @@ static Keluhan *cariKeluhan(Keluhan data[], int jumlah, int id) {
 }
 
 static void catatKeluhan(void) {
+    bersihkanLayar();
+
     Keluhan data[MAKS];
     int jumlah = muatData(FILE_KELUHAN, data, sizeof(Keluhan), MAKS);
 
@@ -58,6 +60,8 @@ static void catatKeluhan(void) {
 }
 
 static void lihatKeluhan(void) {
+    bersihkanLayar();
+
     Keluhan data[MAKS];
     int jumlah = muatData(FILE_KELUHAN, data, sizeof(Keluhan), MAKS);
 
@@ -73,6 +77,8 @@ static void lihatKeluhan(void) {
 }
 
 static void ubahStatus(void) {
+    bersihkanLayar();
+
     Keluhan data[MAKS];
     int jumlah = muatData(FILE_KELUHAN, data, sizeof(Keluhan), MAKS);
 
@@ -102,6 +108,7 @@ static void ubahStatus(void) {
 void menuKeluhan(void) {
     int pilih;
 
+    bersihkanLayar();
     do {
         printf("\n=== MENU KELUHAN ===\n");
         printf("1. Catat keluhan\n");

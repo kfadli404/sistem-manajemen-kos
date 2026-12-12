@@ -2,6 +2,15 @@
 #include <string.h>
 #include "kos.h"
 
+void bersihkanLayar(void) {
+#ifdef _WIN32
+    int hasil = system("cls");
+#else
+    int hasil = system("clear");
+#endif
+    if (hasil != 0) printf("Gagal membersihkan layar.\n");
+}
+
 /* mengembalikan jumlah data yang terbaca */
 int muatData(const char *file, void *data, size_t ukuran, int maks) {
     FILE *f = fopen(file, "rb");

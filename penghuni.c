@@ -39,6 +39,7 @@ static void muatDaftarPenghuni(void)
 //kita mau tambah penghuni ini yang di isi pertama kali adalah no kamar yang mau di huni. kalau di nomor kamar itu ada penghuni nya berarti di tampilkan sudah di isi. kalau nomor kamarnya tidak sesuai di tampilkan tidak valid.
 void tampilkanTambahPenghuni() 
 {
+    bersihkanLayar();
 
     while (1)
     {
@@ -288,6 +289,7 @@ void tampilkanTambahPenghuni()
 }
 
 void tampilkanDaftarRiwayatPenghuni(){
+    bersihkanLayar();
 
     printf("|id - no kamar - nama - nomor hp - status penghuni - tanggal masuk - tanggal berakhir | \n");
 
@@ -319,6 +321,7 @@ void tampilkanDaftarRiwayatPenghuni(){
 //ini fungsi utamanya
 void menuPenghuni(void) {
 
+    bersihkanLayar();
     //UNTUK MILIH MAU CEK APA. TAMBAHKAN PENGHUNI ATAU CEK PENGHUNI
     muatDaftarPenghuni();
 

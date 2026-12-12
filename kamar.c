@@ -43,6 +43,8 @@ static int inputRentang(const char *pesan, int min, int maks) {
 
 // Menambahkan kamar baru.
 static void tambahKamar(void) {
+    bersihkanLayar();
+
     // Cek apakah array sudah penuh.
     if (jumlah >= MAKS) {
         printf("Data kamar sudah penuh!\n");
@@ -69,6 +71,8 @@ static void tambahKamar(void) {
 
 // Mengubah nomor kamar yang masih kosong.
 static void ubahKamar(void) {
+    bersihkanLayar();
+
     int nomor = inputAngka("Nomor kamar yang diubah: ");
     Kamar *k = cariKamar(nomor);
     if (k == NULL) {
@@ -94,6 +98,8 @@ static void ubahKamar(void) {
 
 // Menghapus kamar yang kosong.
 static void hapusKamar(void) {
+    bersihkanLayar();
+
     int nomor = inputAngka("Nomor kamar yang dihapus: ");
     Kamar *k = cariKamar(nomor);
     if (k == NULL) {
@@ -119,6 +125,8 @@ static void hapusKamar(void) {
 
 // Menampilkan semua kamar dalam bentuk tabel.
 static void daftarKamar(void) {
+    bersihkanLayar();
+
     if (jumlah == 0) {
         printf("Belum ada data kamar.\n");
         return;
@@ -136,6 +144,7 @@ static void daftarKamar(void) {
 void menuKamar(void) {
     int pilih;
 
+    bersihkanLayar();
     muat(); // Ambil data terbaru setiap menu dibuka.
     do {
         printf("\n=== MENU KAMAR ===\n");
