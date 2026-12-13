@@ -31,7 +31,6 @@ static long totalDibayar(const Pembayaran b[], int jumlah, int idPenghuni) {
     return total;
 }
 
-// Hitung denda, total, dan kembalian lewat pointer (*)
 static void hitungSemua(int harga, int telat, int bayar, int *denda, int *total, int *kembalian) {
     if (telat > 0) {
         *denda = telat * DENDA_PER_HARI;
@@ -48,7 +47,6 @@ static void hitungSemua(int harga, int telat, int bayar, int *denda, int *total,
     }
 }
 
-// Cetak struk ke file teks dengan status hasil pembayaran.
 static void tulisStruk(int id, const char nama[], int kamar, int harga, int denda, int total, int bayar,
                        int kembalian, status statusBayar, int sisaSebelum) {
     FILE *f = fopen(FILE_STRUK, "a");
@@ -100,7 +98,6 @@ static void bayarKos(void) {
         return;
     }
 
-    /* ---- 1. cari penghuni (data dari penghuni.c) ---- */
     int idCari = inputAngka("ID Penghuni: ");
     int idxP = -1;
 
@@ -116,7 +113,6 @@ static void bayarKos(void) {
         return;
     }
 
-    /* ---- 2. cari kamar penghuni (data dari kamar.c) ---- */
     int nomorKamar = p[idxP].nomorKamar;
     int idxK = -1;
 
@@ -196,12 +192,10 @@ static void bayarKos(void) {
     jmlB++;
     simpanData(FILE_PEMBAYARAN, b, sizeof(Pembayaran), jmlB);
 
-    /* ---- 6. perbarui status penghuni sesuai pembayaran ---- */
     p[idxP].status = statusBayar;
     simpanData(FILE_PENGHUNI, p, sizeof(Penghuni), jmlP);
     printf("Status penghuni sekarang: %s\n", namaStatus(p[idxP].status));
 
-    /* ---- 7. pastikan kamar.dat menandai kamar ini terisi ---- */
     if (!k[idxK].terisi) {
         k[idxK].terisi = 1;
         simpanData(FILE_KAMAR, k, sizeof(Kamar), jmlK);
@@ -232,12 +226,62 @@ static void lihatData(void) {
     }
 }
 
+static void ubahStatusPenghuni(void) {
+    Penghuni p[MAKS];
+    int jumlah = muatData(FILE_PENGHUNI, p, sizeof(Penghuni), MAKS);
+
+    if (jumlah == 0) {
+        printf("Belum ada data penghuni.\n");
+        return;
+    }
+
+    int idCari = inputAngka("ID Penghuni: ");
+    int idx = -1;
+    for (int i = 0; i < jumlah; i++) {
+        if (p[i].id == idCari) {
+            idx = i;
+            break;
+        }
+    }
+
+    if (idx == -1 || p[idx].status == keluar) {
+        printf("Penghuni tidak ditemukan atau sudah keluar.\n");
+        return;
+    }
+
+    printf("Nama           : %s\n", p[idx].nama);
+    printf("Status sekarang: %s\n", namaStatus(p[idx].status));
+    printf("1. Lunas\n");
+    printf("2. Belum bayar\n");
+    printf("0. Batal\n");
+    int pilih = inputAngka("Ubah status menjadi: ");
+
+    if (pilih == 0) return;
+    if (pilih != 1 && pilih != 2) {
+        printf("Pilihan tidak valid.\n");
+        return;
+    }
+
+    status statusBaru = pilih == 1 ? lunas : belumBayar;
+    if (p[idx].status == statusBaru) {
+        printf("Status penghuni sudah %s.\n", namaStatus(statusBaru));
+        return;
+    }
+
+    p[idx].status = statusBaru;
+    simpanData(FILE_PENGHUNI, p, sizeof(Penghuni), jumlah);
+    printf("Status %s berhasil diubah menjadi %s.\n",
+           p[idx].nama, namaStatus(statusBaru));
+    printf("Perubahan tersimpan dan akan tampil pada menu Penghuni.\n");
+}
+
 void menuPembayaran(void) {
     int pilih;
     do {
         printf("\n=== MENU PEMBAYARAN (ADMIN) ===\n");
         printf("1. Bayar Tagihan\n");
         printf("2. Lihat Riwayat\n");
+        printf("3. Ubah Status Penghuni\n");
         printf("0. Kembali\n");
         pilih = inputAngka("Pilih: ");
 
@@ -245,6 +289,8 @@ void menuPembayaran(void) {
             bayarKos();
         } else if (pilih == 2) {
             lihatData();
+        } else if (pilih == 3) {
+            ubahStatusPenghuni();
         } else if (pilih != 0) {
             printf("Pilihan tidak ada!\n");
         }
