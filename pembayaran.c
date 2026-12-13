@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include "kos.h"
 
 #define DENDA_PER_HARI 20000
@@ -21,10 +22,12 @@ static const char *namaPenghuni(const Penghuni p[], int jumlah, int id) {
     return "(tidak dikenal)";
 }
 
-static long totalDibayar(const Pembayaran b[], int jumlah, int idPenghuni) {
+static long totalDibayar(const Pembayaran b[], int jumlah, int idPenghuni,
+                         int bulan, int tahun) {
     long total = 0;
     for (int i = 0; i < jumlah; i++) {
-        if (b[i].idPenghuni == idPenghuni) {
+        if (b[i].idPenghuni == idPenghuni &&
+            b[i].bulan == bulan && b[i].tahun == tahun) {
             total += b[i].total;
         }
     }
@@ -143,13 +146,26 @@ static void bayarKos(void) {
     int telat = inputAngka("Terlambat (hari): ");
     if (telat < 0) telat = 0;
 
+    time_t sekarang = time(NULL);
+    struct tm *waktu = localtime(&sekarang);
+    if (waktu == NULL) {
+        printf("Gagal membaca tanggal saat ini.\n");
+        return;
+    }
+    int bulan = waktu->tm_mon + 1;
+    int tahun = waktu->tm_year + 1900;
+
     int denda = 0, total = 0, kembalian = 0;
     hitungSemua(hargaKamar, telat, 0, &denda, &total, &kembalian);
 
-    long sudahDibayar = totalDibayar(b, jmlB, p[idxP].id);
+    long sudahDibayar = totalDibayar(b, jmlB, p[idxP].id, bulan, tahun);
     if (sudahDibayar < 0) sudahDibayar = 0;
     long sisaLong = (long)total - sudahDibayar;
     int sisaSebelum = sisaLong > 0 ? (int)sisaLong : 0;
+
+    printf("\nHarga: Rp %d | Denda: Rp %d | Total tagihan: Rp %d\n",
+           hargaKamar, denda, total);
+    printf("Total pembayaran/DP sebelumnya: Rp %ld\n", sudahDibayar);
 
     if (sisaSebelum == 0) {
         printf("Tagihan sudah lunas.\n");
@@ -158,12 +174,7 @@ static void bayarKos(void) {
         return;
     }
 
-    printf("\nHarga: Rp %d | Denda: Rp %d | Total tagihan: Rp %d\n",
-           hargaKamar, denda, total);
-    if (sudahDibayar > 0) {
-        printf("Sudah dibayar: Rp %ld\n", sudahDibayar);
-        printf("Masih kurang : Rp %d\n", sisaSebelum);
-    }
+    printf("Sisa tagihan setelah DP/pembayaran sebelumnya: Rp %d\n", sisaSebelum);
 
     int bayar = inputAngka("Uang Bayar: Rp ");
     if (bayar <= 0) {
@@ -173,7 +184,7 @@ static void bayarKos(void) {
 
     status statusBayar = bayar >= sisaSebelum ? lunas : belumBayar;
     kembalian = bayar > sisaSebelum ? bayar - sisaSebelum : 0;
-    printf("\nTagihan Rp %d | Uang diterima Rp %d\n", sisaSebelum, bayar);
+    printf("\nSisa tagihan Rp %d | Pembayaran tambahan Rp %d\n", sisaSebelum, bayar);
 
     if (statusBayar == lunas) {
         if (kembalian > 0) printf("Kembalian: Rp %d (LUNAS)\n", kembalian);
@@ -184,8 +195,8 @@ static void bayarKos(void) {
     }
 
     b[jmlB].idPenghuni = p[idxP].id;
-    b[jmlB].bulan = 0;
-    b[jmlB].tahun = 0;
+    b[jmlB].bulan = bulan;
+    b[jmlB].tahun = tahun;
     b[jmlB].total = bayar > sisaSebelum ? sisaSebelum : bayar;
     b[jmlB].denda = statusBayar == lunas ? denda : 0;
     b[jmlB].statusPembayaran = statusBayar;
