@@ -2,7 +2,7 @@
 File: kamar.c
 Fitur: tambah, ubah, hapus, daftar kamar
 Materi: struct, array, pointer, perulangan, file handling */
-#include "kos.h"       // Struct Kamar, konstanta, dan fungsi bantu dari utils.c.
+#include "kos.h" // Struct Kamar, konstanta, dan fungsi bantu dari utils.c.
 
 #define HARGA_KAMAR 500000 // Harga semua kamar sama.
 
@@ -11,58 +11,69 @@ static Kamar daftar[MAKS]; // Array untuk menampung data kamar.
 static int jumlah = 0;     // Banyak kamar yang tersimpan.
 
 // Membaca data dari kamar.dat ke array.
-static void muat(void) {
+static void muat(void)
+{
     jumlah = muatData(FILE_KAMAR, daftar, sizeof(Kamar), MAKS);
     // Samakan harga, termasuk data kamar yang lama.
-    for (int i = 0; i < jumlah; i++) daftar[i].harga = HARGA_KAMAR;
+    for (int i = 0; i < jumlah; i++)
+        daftar[i].harga = HARGA_KAMAR;
 }
 
 // Menyimpan isi array ke kamar.dat.
-static void simpan(void) {
+static void simpan(void)
+{
     simpanData(FILE_KAMAR, daftar, sizeof(Kamar), jumlah);
 }
 
-
 // Mencari kamar berdasarkan nomor, hasilnya alamat (pointer) kamar.
-static Kamar *cariKamar(int nomor) {
-    for (int i = 0; i < jumlah; i++) {
-        if (daftar[i].nomor == nomor) return &daftar[i];
+static Kamar *cariKamar(int nomor)
+{
+    for (int i = 0; i < jumlah; i++)
+    {
+        if (daftar[i].nomor == nomor)
+            return &daftar[i];
     }
     return NULL; // Kamar tidak ditemukan.
 }
 
 // Meminta angka sampai nilainya berada di antara min dan maks.
-static int inputRentang(const char *pesan, int min, int maks) {
+static int inputRentang(const char *pesan, int min, int maks)
+{
     int x;
-    while (1) {
+    while (1)
+    {
         x = inputAngka(pesan);
-        if (x >= min && x <= maks) return x;
+        if (x >= min && x <= maks)
+            return x;
         printf("Harus antara %d dan %d!\n", min, maks);
     }
 }
 
 // Menambahkan kamar baru.
-static void tambahKamar(void) {
+static void tambahKamar(void)
+{
     bersihkanLayar();
 
     // Cek apakah array sudah penuh.
-    if (jumlah >= MAKS) {
+    if (jumlah >= MAKS)
+    {
         printf("Data kamar sudah penuh!\n");
         return;
     }
 
     // Nomor kamar tidak boleh sama dengan yang sudah ada.
     int nomor = inputRentang("Nomor kamar (1-100): ", 1, MAKS);
-    if (cariKamar(nomor) != NULL) {
+    if (cariKamar(nomor) != NULL)
+    {
         printf("Kamar nomor %d sudah ada!\n", nomor);
         return;
     }
 
     Kamar *baru = &daftar[jumlah]; // Pointer ke slot kosong berikutnya.
-    baru->nomor  = nomor;
-    baru->lantai = 0;              // Lantai tidak dipakai lagi.
-    baru->harga  = HARGA_KAMAR;
-    baru->terisi = 0;              // Kamar baru masih kosong.
+    baru->nomor = nomor;
+    baru->lantai = 0; // Lantai tidak dipakai lagi.
+    baru->harga = HARGA_KAMAR;
+    baru->terisi = 0; // Kamar baru masih kosong.
     jumlah++;
 
     simpan();
@@ -70,23 +81,27 @@ static void tambahKamar(void) {
 }
 
 // Mengubah nomor kamar yang masih kosong.
-static void ubahKamar(void) {
+static void ubahKamar(void)
+{
     bersihkanLayar();
 
     int nomor = inputAngka("Nomor kamar yang diubah: ");
     Kamar *k = cariKamar(nomor);
-    if (k == NULL) {
+    if (k == NULL)
+    {
         printf("Kamar tidak ditemukan!\n");
         return;
     }
     // Data penghuni memakai nomor kamar, jadi kamar terisi tidak boleh diubah.
-    if (k->terisi) {
+    if (k->terisi)
+    {
         printf("Kamar masih terisi, nomornya tidak bisa diubah!\n");
         return;
     }
 
     int baru = inputRentang("Nomor baru (1-100): ", 1, MAKS);
-    if (cariKamar(baru) != NULL) {
+    if (cariKamar(baru) != NULL)
+    {
         printf("Kamar nomor %d sudah ada!\n", baru);
         return;
     }
@@ -97,24 +112,28 @@ static void ubahKamar(void) {
 }
 
 // Menghapus kamar yang kosong.
-static void hapusKamar(void) {
+static void hapusKamar(void)
+{
     bersihkanLayar();
 
     int nomor = inputAngka("Nomor kamar yang dihapus: ");
     Kamar *k = cariKamar(nomor);
-    if (k == NULL) {
+    if (k == NULL)
+    {
         printf("Kamar tidak ditemukan!\n");
         return;
     }
     // Kamar yang ada penghuninya tidak boleh dihapus.
-    if (k->terisi) {
+    if (k->terisi)
+    {
         printf("Kamar masih terisi, tidak bisa dihapus!\n");
         return;
     }
 
     int idx = (int)(k - daftar); // Posisi kamar di dalam array.
     // Geser data setelahnya satu langkah ke depan.
-    for (int i = idx; i < jumlah - 1; i++) {
+    for (int i = idx; i < jumlah - 1; i++)
+    {
         daftar[i] = daftar[i + 1];
     }
     jumlah--;
@@ -124,29 +143,34 @@ static void hapusKamar(void) {
 }
 
 // Menampilkan semua kamar dalam bentuk tabel.
-static void daftarKamar(void) {
+static void daftarKamar(void)
+{
     bersihkanLayar();
 
-    if (jumlah == 0) {
+    if (jumlah == 0)
+    {
         printf("Belum ada data kamar.\n");
         return;
     }
 
     // %-8s artinya rata kiri dengan lebar 8 karakter.
     printf("\n%-8s %-12s %s\n", "Nomor", "Harga", "Status");
-    for (int i = 0; i < jumlah; i++) {
+    for (int i = 0; i < jumlah; i++)
+    {
         printf("%-8d %-12d %s\n", daftar[i].nomor,
                daftar[i].harga, daftar[i].terisi ? "Terisi" : "Kosong");
     }
 }
 
 // Menu kamar, dipanggil dari main.c (tidak static).
-void menuKamar(void) {
+void menuKamar(void)
+{
     int pilih;
 
     bersihkanLayar();
     muat(); // Ambil data terbaru setiap menu dibuka.
-    do {
+    do
+    {
         printf("\n=== MENU KAMAR ===\n");
         printf("1. Tambah kamar\n");
         printf("2. Ubah kamar\n");
@@ -155,13 +179,24 @@ void menuKamar(void) {
         printf("0. Kembali\n");
         pilih = inputAngka("Pilih: ");
 
-        switch (pilih) {
-            case 1: tambahKamar();   break;
-            case 2: ubahKamar();     break;
-            case 3: hapusKamar();    break;
-            case 4: daftarKamar();   break;
-            case 0: break; // Kembali ke menu utama.
-            default: printf("Pilihan tidak valid!\n");
+        switch (pilih)
+        {
+        case 1:
+            tambahKamar();
+            break;
+        case 2:
+            ubahKamar();
+            break;
+        case 3:
+            hapusKamar();
+            break;
+        case 4:
+            daftarKamar();
+            break;
+        case 0:
+            break; // Kembali ke menu utama.
+        default:
+            printf("Pilihan tidak valid!\n");
         }
     } while (pilih != 0);
 }
