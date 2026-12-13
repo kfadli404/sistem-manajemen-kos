@@ -158,7 +158,9 @@ static void bayarKos(void) {
     int denda = 0, total = 0, kembalian = 0;
     hitungSemua(hargaKamar, telat, 0, &denda, &total, &kembalian);
 
-    long sudahDibayar = totalDibayar(b, jmlB, p[idxP].id, bulan, tahun);
+    long sudahDibayar = p[idxP].status == dp
+        ? totalDibayar(b, jmlB, p[idxP].id, bulan, tahun)
+        : 0;
     if (sudahDibayar < 0) sudahDibayar = 0;
     long sisaLong = (long)total - sudahDibayar;
     int sisaSebelum = sisaLong > 0 ? (int)sisaLong : 0;
