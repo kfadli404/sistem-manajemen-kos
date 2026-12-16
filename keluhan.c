@@ -14,7 +14,7 @@ static const char *namaStatus(Status s)
     }
 }
 
-/* mengecek nomor kamar ada di kamar.dat: 1 = ada, 0 = tidak */
+/* mengecek nomor kamar ada di kamar.txt: 1 = ada, 0 = tidak */
 static int kamarAda(int nomor)
 {
     Kamar km[MAKS];

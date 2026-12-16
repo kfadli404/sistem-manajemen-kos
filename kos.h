@@ -4,10 +4,10 @@
 #include <stdio.h>
 
 #define MAKS 100
-#define FILE_KAMAR "kamar.dat"
-#define FILE_PENGHUNI "penghuni.dat"
-#define FILE_PEMBAYARAN "pembayaran.dat"
-#define FILE_KELUHAN "keluhan.dat"
+#define FILE_KAMAR "kamar.txt"
+#define FILE_PENGHUNI "penghuni.txt"
+#define FILE_PEMBAYARAN "pembayaran.txt"
+#define FILE_KELUHAN "keluhan.txt"
 
 typedef struct
 {

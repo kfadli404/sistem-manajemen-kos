@@ -10,7 +10,7 @@ Materi: struct, array, pointer, perulangan, file handling */
 static Kamar daftar[MAKS]; // Array untuk menampung data kamar.
 static int jumlah = 0;     // Banyak kamar yang tersimpan.
 
-// Membaca data dari kamar.dat ke array.
+// Membaca data dari kamar.txt ke array.
 static void muat(void)
 {
     jumlah = muatData(FILE_KAMAR, daftar, sizeof(Kamar), MAKS);
@@ -19,7 +19,7 @@ static void muat(void)
         daftar[i].harga = HARGA_KAMAR;
 }
 
-// Menyimpan isi array ke kamar.dat.
+// Menyimpan isi array ke kamar.txt.
 static void simpan(void)
 {
     simpanData(FILE_KAMAR, daftar, sizeof(Kamar), jumlah);

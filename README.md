@@ -3,7 +3,7 @@
 Tugas Besar Praktikum Dasar Pemrograman (masih dalam pengerjaan).
 
 Program konsol berbahasa C untuk mengelola kos-kosan. Data disimpan ke file
-biner (`kamar.dat`, `penghuni.dat`, `pembayaran.dat`, `keluhan.dat`) yang
+teks (`kamar.txt`, `penghuni.txt`, `pembayaran.txt`, `keluhan.txt`) yang
 dibuat otomatis saat data pertama kali disimpan.
 
 ## Cara Kerja Program
@@ -11,7 +11,9 @@ dibuat otomatis saat data pertama kali disimpan.
 1. Jalankan program, muncul menu utama (Kamar, Penghuni, Pembayaran, Keluhan, Pencarian, Laporan).
 2. Pilih angka menu, lalu pilih aksi di submenu. Pilih 0 untuk kembali.
 3. Program dipakai oleh pengelola kos: admin mencatat kamar, penghuni, pembayaran, dan keluhan.
-4. Semua data disimpan ke file `.dat`, jadi tetap ada setelah program ditutup.
+4. Semua data disimpan ke file `.txt`, jadi tetap ada setelah program ditutup.
+   Setiap baris berisi satu data dengan kolom yang dipisahkan tab.
+   File `.dat` dari versi sebelumnya akan dimigrasikan saat pertama kali dibaca.
 
 Urutan penggunaan yang disarankan: tambah kamar -> tambah penghuni -> catat pembayaran -> catat keluhan -> lihat laporan.
 
@@ -64,6 +66,6 @@ File bersama (`main.c`, `kos.h`, `utils.c`) dijaga oleh ketua.
 
 ## Catatan
 
-- Laporan membaca `kamar.dat`, `penghuni.dat`, dan `pembayaran.dat`, jadi
+- Laporan membaca `kamar.txt`, `penghuni.txt`, dan `pembayaran.txt`, jadi
   isinya baru muncul setelah fitur Kamar, Penghuni, dan Pembayaran dipakai.
 - Penunggak adalah penghuni dengan status `nunggak`.

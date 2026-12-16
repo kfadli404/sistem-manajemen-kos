@@ -16,7 +16,7 @@ static void muatDaftarPenghuni(void)
     jumlahPenghuniSaatIni = muatData(FILE_PENGHUNI, kos1, sizeof(Penghuni), MAKS);
     if (jumlahPenghuniSaatIni == 0)
     {
-        FILE *file = fopen(FILE_PENGHUNI, "rb");
+        FILE *file = fopen(FILE_PENGHUNI, "r");
         if (file != NULL)
         {
             fclose(file);
@@ -431,11 +431,6 @@ void menuPenghuni(void)
     muatDaftarPenghuni();
 
     // UNTUK MILIH MAU CEK APA. TAMBAHKAN PENGHUNI ATAU CEK PENGHUNI
-    Kamar daftarKamar[MAKS];
-    int jumlahKamar = muatData(FILE_KAMAR, daftarKamar, sizeof(Kamar), MAKS);
-    printf("%d\n", sizeof(Kamar));
-    printf("%d\n", jumlahKamar);
-    printf("%d\n", daftarKamar);
     printf("====================================\n");
     printf("            MAU APA?\n");
     printf("====================================\n");
