@@ -431,6 +431,11 @@ void menuPenghuni(void)
     muatDaftarPenghuni();
 
     // UNTUK MILIH MAU CEK APA. TAMBAHKAN PENGHUNI ATAU CEK PENGHUNI
+    Kamar daftarKamar[MAKS];
+    int jumlahKamar = muatData(FILE_KAMAR, daftarKamar, sizeof(Kamar), MAKS);
+    printf("%d\n", sizeof(Kamar));
+    printf("%d\n", jumlahKamar);
+    printf("%d\n", daftarKamar);
     printf("====================================\n");
     printf("            MAU APA?\n");
     printf("====================================\n");
