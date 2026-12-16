@@ -11,7 +11,7 @@
 
 typedef struct
 {
-    int nomor, lantai, harga, terisi;
+    int nomor, harga, terisi;
 } Kamar;
 
 // punya jendra

@@ -71,7 +71,6 @@ static void tambahKamar(void)
 
     Kamar *baru = &daftar[jumlah]; // Pointer ke slot kosong berikutnya.
     baru->nomor = nomor;
-    baru->lantai = 0; // Lantai tidak dipakai lagi.
     baru->harga = HARGA_KAMAR;
     baru->terisi = 0; // Kamar baru masih kosong.
     jumlah++;
