@@ -1,0 +1,22 @@
+=== STRUK PEMBAYARAN KOS ===
+ID Penghuni : 1
+Nama        : jendra
+No. Kamar   : 2
+Harga Kamar : Rp 500000
+Denda       : Rp 0
+Total       : Rp 500000
+Uang Bayar  : Rp 500000
+Status      : LUNAS
+============================
+
+=== STRUK PEMBAYARAN KOS ===
+ID Penghuni : 1
+Nama        : jendra
+No. Kamar   : 2
+Harga Kamar : Rp 500000
+Denda       : Rp 0
+Total       : Rp 500000
+Uang Bayar  : Rp 500000
+Status      : LUNAS
+============================
+
