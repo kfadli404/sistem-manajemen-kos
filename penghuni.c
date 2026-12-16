@@ -37,7 +37,8 @@ static void muatDaftarPenghuni(void)
 
 // ini batas beberapa funngsi yang di pakai
 
-// kita mau tambah penghuni ini yang di isi pertama kali adalah no kamar yang mau di huni. kalau di nomor kamar itu ada penghuni nya berarti di tampilkan sudah di isi. kalau nomor kamarnya tidak sesuai di tampilkan tidak valid.
+// ini kedua
+//  kita mau tambah penghuni ini yang di isi pertama kali adalah no kamar yang mau di huni. kalau di nomor kamar itu ada penghuni nya berarti di tampilkan sudah di isi. kalau nomor kamarnya tidak sesuai di tampilkan tidak valid.
 void tampilkanTambahPenghuni()
 {
     bersihkanLayar();
@@ -385,6 +386,7 @@ void tampilkanTambahPenghuni()
     }
 }
 
+// ini ketiga
 void tampilkanDaftarRiwayatPenghuni()
 {
     bersihkanLayar();
@@ -420,14 +422,15 @@ void tampilkanDaftarRiwayatPenghuni()
     }
 }
 
-// ini fungsi utamanya
+// ini pertama
+//  ini fungsi utamanya
 void menuPenghuni(void)
 {
 
     bersihkanLayar();
-    // UNTUK MILIH MAU CEK APA. TAMBAHKAN PENGHUNI ATAU CEK PENGHUNI
     muatDaftarPenghuni();
 
+    // UNTUK MILIH MAU CEK APA. TAMBAHKAN PENGHUNI ATAU CEK PENGHUNI
     printf("====================================\n");
     printf("            MAU APA?\n");
     printf("====================================\n");
